@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>M-DOS 5.6 — M-Bot Studio+</title>
+<title>M-DOS 5.9 — M-Bot Studio+</title>
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
 :root{--y:#ffc400;--r:#d7261e;--acc:var(--y);--on:#2a1210;--bg:#f7f3ee;--pn:#fffffff0;--pn2:#f1ebe3;--fg:#241714;--mu:#7b6a65;--bd:#00000024;--fs:15px}
@@ -420,12 +420,12 @@ function expl(el,k,arg){
  const B=(t,f)=>{const b=h('button','btn s',t);b.type='button';b.onclick=f;tb.append(b);return b};
  const category=(name,file)=>{const ext=(name.split('.').pop()||'').toLowerCase(),mime=String(file?.type||'').toLowerCase();if(mime.startsWith('image/')||['png','jpg','jpeg','gif','webp','svg','bmp','avif','heic','heif','tif','tiff','ico'].includes(ext))return 'Images';if(mime.startsWith('video/')||['mp4','mkv','mov','webm','avi','3gp','m4v','ogv','mpeg','mpg','ts','mts'].includes(ext))return 'Videos';if(mime.startsWith('audio/')||['mp3','wav','ogg','m4a','aac','flac','opus','wma','aiff','mid','midi'].includes(ext))return 'Audio';if(['llmpk'].includes(ext))return 'Applications/LLMPK';if(['koop'].includes(ext))return 'Applications/KOOP';if(['zip','rar','7z','tar','gz','bz2','xz'].includes(ext))return 'Archives';if(['pdf','doc','docx','txt','md','rtf','odt','xls','xlsx','ppt','pptx','csv'].includes(ext))return 'Documents';return 'Other'};
  const clearPreview=()=>{if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl=null}viewer.innerHTML='';viewer.style.display='none'};
- const openPreview=async(nm,v)=>{try{clearPreview();const blob=await fsReadNode(v),url=URL.createObjectURL(blob),mime=String(v.mime||blob.type||'').toLowerCase(),ext=(nm.split('.').pop()||'').toLowerCase();previewUrl=url;viewer.style.display='block';const head=h('div','row');head.style.justifyContent='space-between';head.append(h('b','',nm),btn('✕ بستن',clearPreview,'btn s'));viewer.append(head);let media=null;const isImage=mime.startsWith('image/')||['png','jpg','jpeg','gif','webp','bmp','avif','svg','ico','tif','tiff'].includes(ext);const isVideo=mime.startsWith('video/')||['mp4','webm','m4v','mov','ogv','mkv','avi','3gp','mpeg','mpg','ts','mts'].includes(ext);const isAudio=mime.startsWith('audio/')||['mp3','wav','ogg','m4a','aac','flac','opus','wma','aiff','mid','midi'].includes(ext);if(isImage){media=h('img');media.alt=nm;media.style.cssText='max-width:100%;max-height:48vh;object-fit:contain';media.src=url;media.onerror=()=>{media.remove();viewer.append(h('p','mu','مرورگر قادر به نمایش این قالب تصویر نیست. فایل را دانلود کن.'))}}else if(isVideo){media=h('video');media.controls=true;media.playsInline=true;media.preload='metadata';media.style.cssText='width:100%;max-height:48vh;background:#000;border-radius:10px';media.src=url;media.onerror=()=>{const warn=h('p','mu','این فرمت یا کُدک ویدیو در مرورگر پشتیبانی نمی‌شود. فایل همچنان ذخیره است و می‌توانی آن را دانلود کنی.');viewer.append(warn)}}else if(isAudio){media=h('audio');media.controls=true;media.preload='metadata';media.style.cssText='width:100%;max-width:620px';media.src=url;media.onerror=()=>viewer.append(h('p','mu','این فرمت صوتی در مرورگر پشتیبانی نمی‌شود؛ فایل قابل دانلود است.'))}if(media)viewer.append(media);else viewer.append(h('p','mu','پیش‌نمایش مستقیم برای این نوع فایل در مرورگر در دسترس نیست؛ فایل در M-DOS ذخیره شده و می‌توانی آن را دریافت کنی.'));const info=h('div','row');info.style.cssText='justify-content:space-between;flex-wrap:wrap;margin-top:8px';info.append(h('span','mu',(mime||'نوع فایل نامشخص')+' · '+mdosFormatBytes(blob.size)));const dl=btn('⬇ دانلود فایل',()=>{const a=h('a');a.href=url;a.download=nm;a.click()},'btn s');info.append(dl);viewer.append(info);return !!media}catch(e){clearPreview();toast('پیش‌نمایش ناموفق',e.message);return false}};
- const draw=()=>{const n=node(p)||FS;if(mdosPrefs.rememberFolder)S('mdosLastFolder',p);pa.value='C:\\'+p.join('\\');ls.innerHTML='';sel=null;
-  const entries=Object.entries(n.c||{}).sort((a,b)=>{const dirs=(b[1].t==='d')-(a[1].t==='d');if(dirs)return dirs;const mode=mdosPrefs.sortMode;if(mode==='type')return (a[0].split('.').pop()||'').localeCompare(b[0].split('.').pop()||'')||a[0].localeCompare(b[0]);if(mode==='reverse')return b[0].localeCompare(a[0]);if(mode==='size')return (b[1].size||0)-(a[1].size||0);if(mode==='date')return (b[1].createdAt||0)-(a[1].createdAt||0);return a[0].localeCompare(b[0])});
+ const openPreview=async(nm,v)=>{await mdosPlayer(p,nm);return true;try{clearPreview();const blob=await fsReadNode(v),url=URL.createObjectURL(blob),mime=String(v.mime||blob.type||'').toLowerCase(),ext=(nm.split('.').pop()||'').toLowerCase();previewUrl=url;viewer.style.display='block';const head=h('div','row');head.style.justifyContent='space-between';head.append(h('b','',nm),btn('✕ بستن',clearPreview,'btn s'));viewer.append(head);let media=null;const isImage=mime.startsWith('image/')||['png','jpg','jpeg','gif','webp','bmp','avif','svg','ico','tif','tiff'].includes(ext);const isVideo=mime.startsWith('video/')||['mp4','webm','m4v','mov','ogv','mkv','avi','3gp','mpeg','mpg','ts','mts'].includes(ext);const isAudio=mime.startsWith('audio/')||['mp3','wav','ogg','m4a','aac','flac','opus','wma','aiff','mid','midi'].includes(ext);if(isImage){media=h('img');media.alt=nm;media.style.cssText='max-width:100%;max-height:48vh;object-fit:contain';media.src=url;media.onerror=()=>{media.remove();viewer.append(h('p','mu','مرورگر قادر به نمایش این قالب تصویر نیست. فایل را دانلود کن.'))}}else if(isVideo){media=h('video');media.controls=true;media.playsInline=true;media.preload='metadata';media.style.cssText='width:100%;max-height:48vh;background:#000;border-radius:10px';media.src=url;media.onerror=()=>{const warn=h('p','mu','این فرمت یا کُدک ویدیو در مرورگر پشتیبانی نمی‌شود. فایل همچنان ذخیره است و می‌توانی آن را دانلود کنی.');viewer.append(warn)}}else if(isAudio){media=h('audio');media.controls=true;media.preload='metadata';media.style.cssText='width:100%;max-width:620px';media.src=url;media.onerror=()=>viewer.append(h('p','mu','این فرمت صوتی در مرورگر پشتیبانی نمی‌شود؛ فایل قابل دانلود است.'))}if(media)viewer.append(media);else viewer.append(h('p','mu','پیش‌نمایش مستقیم برای این نوع فایل در مرورگر در دسترس نیست؛ فایل در M-DOS ذخیره شده و می‌توانی آن را دریافت کنی.'));const info=h('div','row');info.style.cssText='justify-content:space-between;flex-wrap:wrap;margin-top:8px';info.append(h('span','mu',(mime||'نوع فایل نامشخص')+' · '+mdosFormatBytes(blob.size)));const dl=btn('⬇ دانلود فایل',()=>{const a=h('a');a.href=url;a.download=nm;a.click()},'btn s');info.append(dl);viewer.append(info);return !!media}catch(e){clearPreview();toast('پیش‌نمایش ناموفق',e.message);return false}};
+ const draw=()=>{const n=node(p)||FS;if(mdosPrefs.rememberFolder)S('mdosLastFolder',p);pa.value='C:\\'+p.join('\\');ls.innerHTML='';sel=null;ls.classList.toggle('xg',!!mdosPrefs.gridView);
+  const entries=Object.entries(n.c||{}).filter(([x])=>mdosPrefs.showHidden||!x.startsWith('.')).sort((a,b)=>{const dirs=(b[1].t==='d')-(a[1].t==='d');if(dirs)return dirs;const mode=mdosPrefs.sortMode;if(mode==='type')return (a[0].split('.').pop()||'').localeCompare(b[0].split('.').pop()||'')||a[0].localeCompare(b[0]);if(mode==='reverse')return b[0].localeCompare(a[0]);if(mode==='size')return (b[1].size||0)-(a[1].size||0);if(mode==='date')return (b[1].createdAt||0)-(a[1].createdAt||0);return a[0].localeCompare(b[0])});
   entries.forEach(([nm,v])=>{const ext=nm.split('.').pop().toLowerCase();const icon=v.t==='d'?({'Images':'🖼️','Videos':'🎬','Audio':'🎵','Documents':'📄','Downloads':'⬇️','Applications':'🧩','LLMPK':'📦','KOOP':'🚀','Archives':'🗜️','Other':'📁'}[nm]||'📁'):({'png':'🖼️','jpg':'🖼️','jpeg':'🖼️','webp':'🖼️','mp4':'🎬','mkv':'🎬','mp3':'🎵','wav':'🎵','pdf':'📕','zip':'🗜️','llmpk':'📦','koop':'🚀'}[ext]||'📄');
    const b=h('button','fi');b.type='button';const tick=h('input');tick.type='checkbox';tick.checked=selected.has([...p,nm].join('/'));tick.title='انتخاب برای دریافت گروهی';tick.style.cssText='width:18px;height:18px;flex:0 0 auto;accent-color:var(--acc)';tick.onclick=e=>e.stopPropagation();tick.onchange=()=>{const path=[...p,nm].join('/');tick.checked?selected.add(path):selected.delete(path);sel=nm};const label=h('span');label.innerHTML='<b>'+icon+'</b> '+esc(mdosPrefs.showExtensions?nm:nm.replace(/\.[^.]+$/,''));b.append(tick,label);
-   b.onclick=async()=>{if(multiMode){tick.checked=!tick.checked;tick.onchange();return}if(sel===nm){if(v.t==='d'){p.push(nm);selected.clear();clearPreview();draw()}else if(v.encoding==='data-url'||v.encoding==='idb-blob'){if(!await openPreview(nm,v)){const blob=await fsReadNode(v),url=URL.createObjectURL(blob),a=h('a');a.href=url;a.download=nm;a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)}}else if(/\.(llmpk|koop)$/i.test(nm)){toast('بسته برنامه',nm.endsWith('.koop')?'فایل KOOP در پوشه برنامه‌ها نگهداری می‌شود؛ اجرای آن تا تعریف و تأیید مجوزهای امن غیرفعال است.':'برای نصب، از نصب‌کننده LLMPK استفاده کن.')}else launch('note',[...p,nm].join('/'))}else{sel=nm;[...ls.children].forEach(c=>c.classList.remove('sl'));b.classList.add('sl')}};ls.append(b)});
+   b.onclick=async()=>{if(multiMode){tick.checked=!tick.checked;tick.onchange();return}sel=nm;if(true){if(v.t==='d'){p.push(nm);selected.clear();clearPreview();draw()}else if(v.encoding==='data-url'||v.encoding==='idb-blob'){if(!await openPreview(nm,v)){const blob=await fsReadNode(v),url=URL.createObjectURL(blob),a=h('a');a.href=url;a.download=nm;a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)}}else if(/\.(llmpk|koop)$/i.test(nm)){toast('بسته برنامه',nm.endsWith('.koop')?'فایل KOOP در پوشه برنامه‌ها نگهداری می‌شود؛ اجرای آن تا تعریف و تأیید مجوزهای امن غیرفعال است.':'برای نصب، از نصب‌کننده LLMPK استفاده کن.')}else launch('note',[...p,nm].join('/'))}else{sel=nm;[...ls.children].forEach(c=>c.classList.remove('sl'));b.classList.add('sl')}};ls.append(b)});
   if(!entries.length)ls.append(h('p','mu','این پوشه خالی است.'))};
  B('⬅ بازگشت',()=>{if(p.length){p.pop();selected.clear();clearPreview();draw()}});B('🏠 خانه',()=>{p=[];selected.clear();clearPreview();draw()});tb.append(pa);
  const multiBtn=B('☑ انتخاب چندتایی',()=>{multiMode=!multiMode;multiBtn.textContent=multiMode?'✓ حالت انتخاب فعال':'☑ انتخاب چندتایی';toast('انتخاب فایل‌ها',multiMode?'چند فایل را با تیک انتخاب کن.':'حالت انتخاب چندتایی خاموش شد.');draw()});
@@ -436,7 +436,7 @@ function expl(el,k,arg){
  B('📦 ساخت ZIP در M-DOS',async()=>{try{const paths=[...selected];if(!paths.length)return toast('ساخت ZIP','ابتدا چند فایل را تیک بزن');const files=paths.map(path=>{const a=safeFsParts(path),name=a.pop(),v=node(a)?.c?.[name];if(!v||v.t!=='f')throw Error('فایل پیدا نشد: '+path);return {name:path,node:v}});const blob=await mdosZipStore(files),r=await fsWriteFile('/Archives','MDOS-selection-'+Date.now()+'.zip',blob,'application/zip');toast('ZIP ساخته شد',r.path+' · '+files.length+' فایل')}catch(e){toast('ساخت ZIP ناموفق',e.message)}});
  const upload=h('input');upload.type='file';upload.multiple=true;upload.accept='*/*';upload.style.display='none';const importFiles=async(fileList)=>{const files=[...(fileList||[])];if(!files.length)return;let ok=0,failed=0,total=0;const failures=[];for(let i=0;i<files.length;i++){const file=files[i];try{const target=category(file.name,file);const saved=await fsWriteFile(target,file.name,file,file.type||'application/octet-stream');ok++;total+=saved.size}catch(e){failed++;failures.push(file.name+': '+(e?.message||e))}}draw();const summary=ok+' فایل از '+files.length+' فایل ذخیره شد · '+mdosFormatBytes(total);toast(failed?'بارگذاری با خطا':'بارگذاری کامل',summary+(failures.length?' · '+failures.slice(0,2).join(' | '):''));if(failures.length)console.error('M-DOS file import errors:',failures)};B('⬆ وارد کردن هر نوع فایل',()=>upload.click());upload.onchange=async()=>{await importFiles(upload.files);upload.value=''};ls.addEventListener('dragover',e=>{e.preventDefault();ls.style.outline='2px dashed var(--acc)'});ls.addEventListener('dragleave',()=>{ls.style.outline=''});ls.addEventListener('drop',async e=>{e.preventDefault();ls.style.outline='';await importFiles(e.dataTransfer?.files)});
  B('+ فایل متنی',()=>{const m=prompt('نام فایل:','new.txt');if(m){const d=node(p);d.c[uniqueFsName(d,m)]=F('');sv();draw()}});B('+ پوشه',()=>{const m=prompt('نام پوشه:');if(m){const d=node(p);if(d&&m.trim()){d.c[uniqueFsName(d,m)]=D();sv();draw()}}});B('🗑 حذف',()=>{const targets=selected.size?[...selected]:sel?[[...p,sel].join('/')]:[];if(!targets.length)return toast('مدیریت فایل','ابتدا یک یا چند مورد را انتخاب کن');if(mdosPrefs.confirmDelete&&!confirm('موارد انتخاب‌شده به سطل بازیافت منتقل شوند؟'))return;for(const path of targets){const a=safeFsParts(path),nm=a.pop(),d=node(a),v=d?.c?.[nm];if(v){const bin=L('mdosRecycleBin',[]);bin.unshift({name:nm,path:a.join('/'),node:v,deletedAt:Date.now()});S('mdosRecycleBin',bin.slice(0,300));delete d.c[nm]}}selected.clear();sv();draw();toast('سطل بازیافت','موارد انتخابی به سطل بازیافت منتقل شدند')});
- B('🗑 سطل بازیافت',()=>openRecycleBin());
+ B('🗑 سطل بازیافت',()=>openRecycleBin());xTools(B,()=>p,selected,()=>sel,draw);
  el.append(tb,h('p','mu','هر نوع فایل را با دکمهٔ «وارد کردن هر نوع فایل» انتخاب کن یا آن را داخل فهرست فایل‌ها بکش و رها کن. چند فایل هم‌زمان پشتیبانی می‌شود. محدودیت ثابت ۲۵۰ مگابایتی حذف شده؛ سقف واقعی به فضای آزاد و محدودیت مرورگر و دستگاه بستگی دارد. فایل‌های رسانه در پوشه‌های تصاویر، ویدیوها و موسیقی دسته‌بندی می‌شوند. از میان‌برهای بالای پنجره استفاده کن؛ برای پخش روی فایل دوبار بزن یا یک‌بار انتخاب کن و «نمایش / پخش» را بزن.'),ls,viewer,upload);draw();
 }
 function note(el,k,arg){el.style.cssText+='display:flex;flex-direction:column';
@@ -452,12 +452,11 @@ function term(el){
  const banner=()=>{p('███ M-DOS CYBER TERMINAL ███');p('DEFENSIVE SECURITY WORKSPACE  |  browser sandbox');p('TOOLS: CRYPTO • NETWORK MATH • WEB SECURITY • TEXT FORENSICS');p('برای ورود به حالت سایبری عدد 1 را وارد کن.');p('برای راهنما: help');p('محیط‌ها: Windows CMD | Linux Bash | PowerShell | macOS');p('تغییر محیط: shell linux / shell windows / shell powershell / shell macos');};ps();banner();
  const argText=a=>a.join(' '),toIp=s=>{const x=s.split('.').map(Number);if(x.length!==4||x.some(v=>!Number.isInteger(v)||v<0||v>255))throw Error('IPv4 نامعتبر');return x.reduce((n,v)=>(n*256+v)>>>0,0)>>>0},ipStr=n=>[(n>>>24)&255,(n>>>16)&255,(n>>>8)&255,n&255].join('.');
  const commands={
- 'mdos-event-test':async a=>{const supplied=a.join(' ');const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(supplied)))).map(x=>x.toString(16).padStart(2,'0')).join('');if(digest!=='4d343eb278a3e860728880fab88312b2b22f9196bb597078fc28c1f1b29703ec')return'کد مدیریت نامعتبر است؛ حالت آزمایش فعال نشد.';const e=mdosEventToday()||MDOS_EVENT_LIST[0];mdosEventPlay(e,true);return'حالت آزمایش مناسبت فعال شد: '+e.name+' (۱۸ ثانیه). قفل تاریخ‌های واقعی تغییری نکرد.'},
  help:()=>`shell linux       تغییر به Linux Bash
 shell windows     تغییر به Windows CMD
 shell powershell  تغییر به PowerShell
 shell macos       تغییر به macOS Terminal
-1                 ورود به حالت هکری / Cyber Mode\nmdos-event-test <کد>  پیش‌نمایش مناسبت‌ها برای آزمایش\nhelp              راهنمای فرمان‌ها\nabout             مشخصات ترمینال\nclear / cls       پاک‌کردن صفحه\nexit              خروج از حالت سایبری\nls / dir          فهرست فایل‌ها\npwd               مسیر فعلی\ncd <path>         تغییر پوشه\ncat <file>        نمایش فایل متنی\nmkdir <name>      ساخت پوشه\nwrite <file> <t>  نوشتن فایل متنی\nrm <file>         حذف فایل مجازی با تأیید\nsysinfo           اطلاعات محیط مرورگر\nsha256 <text>     محاسبه SHA-256\nsha512 <text>     محاسبه SHA-512\nbase64 <text>     کدگذاری Base64\nb64decode <text>  رمزگشایی Base64\nurlencode <text>  کدگذاری URL\nurldecode <text>  رمزگشایی URL\nhex <text>        نمایش Hex\nuuid              تولید UUID\npassgen [n]       رمز تصادفی امن\nstrength <pass>   ارزیابی اولیه گذرواژه\nipcalc <ip/cidr>  محاسبه‌گر IPv4/CIDR\njwt <token>       بررسی محلی payload توکن JWT\njson <json>       قالب‌بندی JSON\ntime              زمان و تاریخ\nregex <pattern> | <text>  آزمایش Regex محلی\nentropy <text>       تخمین آنتروپی متن/رمز\nrot13 <text>         تبدیل ROT13\nhtmlencode <text>    امن‌سازی متن برای HTML\nunhtml <text>        Decode موجودیت‌های HTML\ntextstat <text>      آمار متن و حجم UTF-8\nbin <text>           تبدیل متن به باینری\nunhex <hex>          تبدیل HEX به متن\ntimestamp            زمان Unix فعلی\nepoch <seconds>      تبدیل Unix به تاریخ\ncsp [strict|report]  ساخت الگوی CSP دفاعی\nheaders <text>       بررسی متن هدرهای امنیتی\nb64url <text>        Base64URL\n\nاین ترمینال در محیط مرورگر اجرا می‌شود؛ فرمان‌های سیستم‌عامل میزبان، اسکن شبکه و دسترسی ریشه ارائه نمی‌کند.`,
+1                 ورود به حالت هکری / Cyber Mode\nhelp              راهنمای فرمان‌ها\nabout             مشخصات ترمینال\nclear / cls       پاک‌کردن صفحه\nexit              خروج از حالت سایبری\nls / dir          فهرست فایل‌ها\npwd               مسیر فعلی\ncd <path>         تغییر پوشه\ncat <file>        نمایش فایل متنی\nmkdir <name>      ساخت پوشه\nwrite <file> <t>  نوشتن فایل متنی\nrm <file>         حذف فایل مجازی با تأیید\nsysinfo           اطلاعات محیط مرورگر\nsha256 <text>     محاسبه SHA-256\nsha512 <text>     محاسبه SHA-512\nbase64 <text>     کدگذاری Base64\nb64decode <text>  رمزگشایی Base64\nurlencode <text>  کدگذاری URL\nurldecode <text>  رمزگشایی URL\nhex <text>        نمایش Hex\nuuid              تولید UUID\npassgen [n]       رمز تصادفی امن\nstrength <pass>   ارزیابی اولیه گذرواژه\nipcalc <ip/cidr>  محاسبه‌گر IPv4/CIDR\njwt <token>       بررسی محلی payload توکن JWT\njson <json>       قالب‌بندی JSON\ntime              زمان و تاریخ\nregex <pattern> | <text>  آزمایش Regex محلی\nentropy <text>       تخمین آنتروپی متن/رمز\nrot13 <text>         تبدیل ROT13\nhtmlencode <text>    امن‌سازی متن برای HTML\nunhtml <text>        Decode موجودیت‌های HTML\ntextstat <text>      آمار متن و حجم UTF-8\nbin <text>           تبدیل متن به باینری\nunhex <hex>          تبدیل HEX به متن\ntimestamp            زمان Unix فعلی\nepoch <seconds>      تبدیل Unix به تاریخ\ncsp [strict|report]  ساخت الگوی CSP دفاعی\nheaders <text>       بررسی متن هدرهای امنیتی\nb64url <text>        Base64URL\n\nاین ترمینال در محیط مرورگر اجرا می‌شود؛ فرمان‌های سیستم‌عامل میزبان، اسکن شبکه و دسترسی ریشه ارائه نمی‌کند.`,
  about:()=>`M-DOS CYBER TERMINAL 5.1\nRuntime: Browser JavaScript\nSecurity: WebCrypto + local-only utilities\nScope: M-DOS virtual filesystem`,
  clear:()=>{o.innerHTML='';return''},cls:()=>{o.innerHTML='';return''},exit:()=>{cyber=false;el.classList.remove('cyber-on');ps();return'حالت سایبری بسته شد.'},
  pwd:()=>shell==='windows'?'C:\\'+cwd.join('\\'):'/'+cwd.join('/'),
@@ -510,7 +509,7 @@ function store(el){const q=h('input','in'),l=h('div');q.placeholder='جستجو 
 function web(el,k,arg){el.style.cssText+='display:flex;flex-direction:column;padding:0';
  const tabs=[],tbar=h('div','tbar'),bar=h('div','row'),u=h('input','in'),box=h('div'),hm=h('div');let cur=null;
  box.style.cssText='flex:1;position:relative;min-height:0';hm.style.cssText='position:absolute;inset:0;overflow:auto;padding:14px;background:var(--pn2)';bar.style.padding='0 6px';
- const url=s=>{s=(s||'').trim();if(!s||s=='home')return'home';if(/^https?:\/\//i.test(s))return s;return/^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(s)?'https://'+s:'https://fa.wikipedia.org/w/index.php?search='+encodeURIComponent(s)};
+ const url=s=>{s=(s||'').trim();if(!s||s=='home')return'home';if(/^(https?:\/\/)?(www\.)?google\.com\/?$/i.test(s))return'https://www.google.com/webhp?igu=1';if(/^https?:\/\//i.test(s))return s;return/^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(s)?'https://'+s:'https://www.google.com/search?igu=1&q='+encodeURIComponent(s)};
  const draw=()=>{tbar.innerHTML='';tabs.forEach(t=>{const c=t.hs[t.ix],b=h('button','tab'+(t==cur?' on':''),'<span>'+esc(c=='home'?'تب جدید':c.replace(/^https?:\/\//,'').slice(0,18))+'</span><i>✕</i>');
   b.onclick=e=>{if(e.target.tagName=='I'){t.fr.remove();tabs.splice(tabs.indexOf(t),1);if(!tabs.length)return nt();if(cur==t)cur=tabs[tabs.length-1];show()}else{cur=t;show()}};tbar.append(b)});
   const p=h('button','tab','＋');p.onclick=()=>nt();tbar.append(p)};
@@ -522,9 +521,9 @@ function web(el,k,arg){el.style.cssText+='display:flex;flex-direction:column;pad
  const B=(t,f)=>{const b=h('button','btn s',t);b.onclick=f;bar.append(b)};
  B('→',()=>mv(-1));B('←',()=>mv(1));B('⟳',()=>{if(cur.hs[cur.ix]!='home')cur.fr.src=cur.hs[cur.ix]});
  u.style.cssText='flex:1;min-width:120px;width:auto;direction:ltr;border-radius:20px';u.placeholder='آدرس یا عبارت جستجو';u.onkeydown=e=>{if(e.key=='Enter')go(u.value)};bar.append(u);
- B('🏠',()=>go('home'));B('↗',()=>window.open(cur.hs[cur.ix]!='home'?cur.hs[cur.ix]:'https://fa.wikipedia.org','_blank'));
- hm.innerHTML='<h2>مرورگر M-DOS</h2><p class="mu">آدرس یا عبارت جستجو را در نوار بالا بنویس (جستجو در ویکی‌پدیا انجام می‌شود). بعضی سایت‌ها نمایش داخل قاب را مسدود می‌کنند؛ آن‌ها را با ↗ در تب واقعی کروم باز کن.</p>';
- [['ویکی‌پدیا','fa.wikipedia.org'],['OWASP','owasp.org'],['NVD (CVE)','nvd.nist.gov'],['MDN','developer.mozilla.org']].forEach(([n,a])=>{const b=h('button','btn',n);b.style.margin='4px';b.onclick=()=>go(a);hm.append(b)});
+ B('🏠',()=>go('home'));B('↗',()=>window.open(cur.hs[cur.ix]!='home'?cur.hs[cur.ix]:'https://www.google.com','_blank'));
+ hm.innerHTML='<h2>مرورگر M-DOS</h2><p class="mu">آدرس یا عبارت جستجو را در نوار بالا بنویس (جستجو در گوگل انجام می‌شود). بعضی سایت‌ها نمایش داخل قاب را مسدود می‌کنند؛ آن‌ها را با ↗ در تب واقعی کروم باز کن.</p>';
+ [['گوگل','fa.wikipedia.org'],['OWASP','owasp.org'],['NVD (CVE)','nvd.nist.gov'],['MDN','developer.mozilla.org']].forEach(([n,a])=>{const b=h('button','btn',n);b.style.margin='4px';b.onclick=()=>go(a);hm.append(b)});
  box.append(hm);el.append(tbar,bar,box);nt(arg)}
 
 async function sec(el){
@@ -675,28 +674,29 @@ function sett(el){
   ['دسکتاپ','🗂️',[['نمایش آیکون‌ها','toggle','showIcons',null,v=>{mdosPrefs.showIcons=v;applyPrefs()}],['اندازه آیکون‌ها','select','iconSize',[['72','کوچک'],['88','معمولی'],['104','بزرگ']],v=>{mdosPrefs.iconSize=+v;applyPrefs()}],['نمایش نام آیکون‌ها','toggle','iconLabels',null,v=>{mdosPrefs.iconLabels=v;document.documentElement.dataset.iconLabels=v?'on':'off'}],['فاصله شبکه آیکون‌ها','range','iconGrid',[0,12],v=>{mdosPrefs.iconGrid=v;document.documentElement.style.setProperty('--icon-gap',v+'px')}],['نمایش تاریخ در صفحه قفل','toggle','showDesktopDate',null,v=>{mdosPrefs.showDesktopDate=v;$('#cd').style.display=v?'':'none'}]]],
   ['نوار وظیفه','📌',[['جایگاه نوار وظیفه','select','taskbarPosition',[['bottom','پایین'],['top','بالا']],v=>{mdosPrefs.taskbarPosition=v;applyPrefs()}],['اندازه نوار وظیفه','select','taskbarSize',[['small','کوچک'],['normal','معمولی'],['large','بزرگ']],v=>{mdosPrefs.taskbarSize=v;applyPrefs()}],['نمایش ساعت','toggle','showClock',null,v=>{mdosPrefs.showClock=v;$('#clk').style.display=v?'':'none'}],['نمایش تاریخ','toggle','showDate',null,v=>{mdosPrefs.showDate=v;$('#cd').style.display=v?'':'none'}],['پنهان‌شدن خودکار نوار','toggle','taskbarAutoHide',null,v=>{mdosPrefs.taskbarAutoHide=v;applyPrefs()}]]],
   ['منوی شروع و جستجو','🔎',[['نمایش برنامه‌های پین‌شده','toggle','showPinned',null,v=>{mdosPrefs.showPinned=v;$('#pg').style.display=v?'':'none'}],['نمایش برنامه‌های اخیر','toggle','showRecent',null,v=>{mdosPrefs.showRecent=v;$('#rc').style.display=v?'':'none'}],['جستجو در وب','toggle','webSearch',null,v=>{mdosPrefs.webSearch=v;toast('جستجو',v?'جستجوی وب فعال شد':'جستجوی وب غیرفعال شد')}],['چیدمان منوی شروع','select','startAlign',[['center','وسط'],['left','چپ'],['right','راست']],v=>{mdosPrefs.startAlign=v;applyPrefs()}],['ذخیره آخرین عبارت جستجو','toggle','rememberSearch',null,v=>{mdosPrefs.rememberSearch=v;toast('حریم خصوصی',v?'ذخیره تاریخچه فعال شد':'ذخیره تاریخچه غیرفعال شد')}]]],
-  ['حریم خصوصی','🔐',[['ذخیره آخرین پوشه','toggle','rememberFolder',null,v=>{mdosPrefs.rememberFolder=v;toast('تنظیمات فایل',v?'فعال':'غیرفعال')}],['تأیید پیش از حذف فایل','toggle','confirmDelete',null,v=>{mdosPrefs.confirmDelete=v;toast('مدیریت فایل','تنظیم حذف ذخیره شد')}],['نمایش پسوند فایل‌ها','toggle','showExtensions',null,v=>{mdosPrefs.showExtensions=v;document.documentElement.dataset.extensions=v?'on':'off'}],['ارسال داده تشخیصی','toggle','diagnostics',null,v=>{mdosPrefs.diagnostics=false;toast('حریم خصوصی','M-DOS در این نسخه داده تشخیصی به سرور ارسال نمی‌کند.')}],['پاک‌سازی تاریخچه هنگام خروج','toggle','clearOnExit',null,v=>{mdosPrefs.clearOnExit=v;toast('حریم خصوصی','ترجیح پاک‌سازی ذخیره شد')}]]],
+  ['حریم خصوصی','🔐',[['ذخیره آخرین پوشه','toggle','rememberFolder',null,v=>{mdosPrefs.rememberFolder=v;toast('تنظیمات فایل',v?'فعال':'غیرفعال')}],['تأیید پیش از حذف فایل','toggle','confirmDelete',null,v=>{mdosPrefs.confirmDelete=v;toast('مدیریت فایل','تنظیم حذف ذخیره شد')}],['نمایش پسوند فایل‌ها','toggle','showExtensions',null,v=>{mdosPrefs.showExtensions=v;document.documentElement.dataset.extensions=v?'on':'off'}],['پاک‌سازی تاریخچه هنگام خروج','toggle','clearOnExit',null,v=>{mdosPrefs.clearOnExit=v;toast('حریم خصوصی','ترجیح پاک‌سازی ذخیره شد')}]]],
   ['امنیت','🛡️',[['اجرای اسکن هنگام شروع','toggle','scanStartup',null,v=>{mdosPrefs.scanStartup=v;toast('محافظ M-DOS',v?'اسکن سریع در شروع فعال شد':'غیرفعال شد')}],['بررسی بسته هنگام نصب','toggle','scanInstall',null,v=>{mdosPrefs.scanInstall=v;toast('محافظ M-DOS','تنظیم ذخیره شد')}],['هشدار برای کد مشکوک','toggle','warnRisk',null,v=>{mdosPrefs.warnRisk=v;toast('محافظ M-DOS','تنظیم ذخیره شد')}],['تأیید مجوزهای برنامه‌ها','toggle','confirmPermissions',null,v=>{mdosPrefs.confirmPermissions=true;toast('مجوزها','تأیید مجوزها همیشه اجباری است و قابل خاموش‌کردن نیست.')}],['مسدودکردن پیوند بیرونی بسته‌ها','toggle','blockExternal',null,v=>{mdosPrefs.blockExternal=v;toast('امنیت','این ترجیح برای API پیوندهای بسته ذخیره شد')}]]],
-  ['فایل‌ها و ذخیره‌سازی','📁',[['روش مرتب‌سازی پیش‌فرض','select','sortMode',[['name','نام'],['type','نوع'],['reverse','نام (برعکس)']],v=>{mdosPrefs.sortMode=v;toast('فایل‌ها','روش مرتب‌سازی ذخیره شد')}],['پوشه پیش‌فرض','select','defaultFolder',[['Documents','اسناد'],['Desktop','دسکتاپ'],['Downloads','بارگیری‌ها']],v=>{mdosPrefs.defaultFolder=v}],['یادآوری پشتیبان‌گیری','toggle','backupReminder',null,v=>{mdosPrefs.backupReminder=v}],['دوره یادآوری پشتیبان','select','backupFrequency',[['daily','روزانه'],['weekly','هفتگی'],['monthly','ماهانه']],v=>{mdosPrefs.backupFrequency=v}],['هشدار فضای ذخیره‌سازی','range','storageWarn',[50,95],v=>{mdosPrefs.storageWarn=v;const used=Object.keys(localStorage).reduce((n,k)=>n+k.length+String(localStorage.getItem(k)||'').length,0);const pct=Math.round(used/(5*1024*1024)*100);toast('ذخیره‌سازی','مصرف تقریبی '+pct+'٪ از سهمیه ۵ مگابایتی فرضی؛ آستانه هشدار '+v+'٪')}]]],
-  ['دسترس‌پذیری','♿',[['کنتراست بالا','toggle','highContrast',null,v=>{mdosPrefs.highContrast=v;applyPrefs()}],['نشانگر بزرگ','toggle','largeCursor',null,v=>{mdosPrefs.largeCursor=v;applyPrefs()}],['کاهش حرکت و انیمیشن','toggle','reduceMotion',null,v=>{mdosPrefs.reduceMotion=v;applyPrefs()}],['نمایش کادر فوکوس','toggle','focusOutline',null,v=>{mdosPrefs.focusOutline=v;applyPrefs()}],['حالت فشرده','toggle','compactMode',null,v=>{mdosPrefs.compactMode=v;applyPrefs()}]]],
+  ['فایل‌ها و ذخیره‌سازی','📁',[['روش مرتب‌سازی پیش‌فرض','select','sortMode',[['name','نام'],['type','نوع'],['reverse','نام (برعکس)'],['size','حجم'],['date','تاریخ']],v=>{mdosPrefs.sortMode=v;toast('فایل‌ها','روش مرتب‌سازی ذخیره شد')}],['پوشه پیش‌فرض','select','defaultFolder',[['Documents','اسناد'],['Desktop','دسکتاپ'],['Downloads','بارگیری‌ها']],v=>{mdosPrefs.defaultFolder=v}],['یادآوری پشتیبان‌گیری','toggle','backupReminder',null,v=>{mdosPrefs.backupReminder=v}],['دوره یادآوری پشتیبان','select','backupFrequency',[['daily','روزانه'],['weekly','هفتگی'],['monthly','ماهانه']],v=>{mdosPrefs.backupFrequency=v}],['هشدار فضای ذخیره‌سازی','range','storageWarn',[50,95],v=>{mdosPrefs.storageWarn=v;navigator.storage?.estimate?.().then(e=>toast('ذخیره‌سازی','مصرف '+Math.round(e.usage/e.quota*100)+'٪؛ آستانه '+v+'٪'))}]]],
+  ['دسترس‌پذیری','♿',[['حالت نمایشی کابل‌مانیتور','toggle','cableMode',null,v=>ySetCable(v)],['اندازه رابط در کابل‌مانیتور (٪)','range','cableScale',[40,90],v=>{mdosPrefs.cableScale=+v;yCable()}],['کنتراست بالا','toggle','highContrast',null,v=>{mdosPrefs.highContrast=v;applyPrefs()}],['نشانگر بزرگ','toggle','largeCursor',null,v=>{mdosPrefs.largeCursor=v;applyPrefs()}],['کاهش حرکت و انیمیشن','toggle','reduceMotion',null,v=>{mdosPrefs.reduceMotion=v;applyPrefs()}],['نمایش کادر فوکوس','toggle','focusOutline',null,v=>{mdosPrefs.focusOutline=v;applyPrefs()}],['حالت فشرده','toggle','compactMode',null,v=>{mdosPrefs.compactMode=v;applyPrefs()}]]],
+  ['رسانه و پخش‌کننده','🎬',[['پخش','h'],...[['پخش خودکار','autoplay'],['رفتن به فایل بعدی','autoNext'],['تکرار یک فایل','repeatOne'],['پخش تصادفی','shuffle'],['ادامه از آخرین نقطه','resume']].map(([l,k])=>[l,'toggle',k,null,v=>mdosPrefs[k]=v]),['کنترل‌ها','h'],['سرعت پیش‌فرض','select','rate',[['0.75','۰٫۷۵'],['1','عادی'],['1.25','۱٫۲۵'],['1.5','۱٫۵'],['2','۲']],v=>mdosPrefs.rate=v],['میزان صدا','range','volume',[0,100],v=>mdosPrefs.volume=v],['مقدار پرش (ثانیه)','select','seek',[['5','۵'],['10','۱۰'],['30','۳۰']],v=>mdosPrefs.seek=v],['زیرنویس','h'],['اندازه زیرنویس','range','subSize',[12,36],v=>mdosPrefs.subSize=v]]],
+  ['پیشرفته','🧰',[['فایل‌ها','h'],['نمای شبکه‌ای','toggle','gridView',null,v=>mdosPrefs.gridView=v],['نمایش فایل‌های مخفی','toggle','showHidden',null,v=>mdosPrefs.showHidden=v],['مزاحمت و امنیت','h'],['مزاحم نشوید','toggle','dnd',null,v=>mdosPrefs.dnd=v],['قفل خودکار','select','autoLock',[['0','خاموش'],['1','۱ دقیقه'],['5','۵ دقیقه'],['15','۱۵ دقیقه']],v=>{mdosPrefs.autoLock=v;xArm()}],['صفحه‌کلید','h'],['میان‌برها (Esc، Alt+E، Alt+S)','toggle','shortcuts',null,v=>mdosPrefs.shortcuts=v]]],
   ['سیستم و راه‌اندازی','⚙️',[['نمایش ثانیه ساعت','toggle','showSeconds',null,v=>{mdosPrefs.showSeconds=v;toast('ساعت','برای اعمال کامل، ساعت بعد از راه‌اندازی دوباره به‌روز می‌شود')}],['نمایش نشانگر باتری','toggle','showBattery',null,v=>{mdosPrefs.showBattery=v;$('#bat').style.display=v?'':'none'}],['نمایش نشانگر شبکه','toggle','showNetwork',null,v=>{mdosPrefs.showNetwork=v;$('#net').style.display=v?'':'none'}],['نمایش نمای وظایف','toggle','showTaskView',null,v=>{mdosPrefs.showTaskView=v;$('#viewBtn').style.display=v?'':'none'}],['نمایش اطلاعات سیستم','toggle','showSystemInfo',null,v=>{mdosPrefs.showSystemInfo=v;toast('سیستم','تنظیم ذخیره شد')}]]]
  ];
  let active=0;const nav=[];
  const save=()=>S('mdosPrefs',mdosPrefs);
  const renderGroup=(idx)=>{active=idx;nav.forEach((b,i)=>{b.setAttribute('aria-current',i===idx?'true':'false')});content.innerHTML='';const [name,ico,items]=groups[idx];content.append(h('h2','',ico+' '+name),h('p','mu','هر گزینه در بخش مستقل قرار دارد؛ تغییرات بلافاصله ذخیره می‌شوند.'));
-  items.forEach(([label,type,key,opts,fn])=>{const card=h('div','card');card.style.cssText='display:flex;align-items:center;gap:12px;padding:11px 13px;min-height:62px';const textBox=h('div');textBox.style.flex='1';textBox.append(h('b','',label),h('div','mu',({fontSize:'اندازه نوشته‌ها در محیط',brightness:'روشنایی کلی رابط',contrast:'شدت کنتراست رابط',scale:'مقیاس کلی رابط',storageWarn:'درصد آستانه هشدار'}[key])||'تنظیم مستقل محیط M-DOS'));let control;
+  let layer=content;items.forEach(([label,type,key,opts,fn])=>{if(type==='h'){layer=h('details');layer.open=true;layer.append(h('summary','',label));content.append(layer);return}const card=h('div','card');card.style.cssText='display:flex;align-items:center;gap:12px;padding:11px 13px;min-height:62px';const textBox=h('div');textBox.style.flex='1';textBox.append(h('b','',label),h('div','mu',({fontSize:'اندازه نوشته‌ها در محیط',brightness:'روشنایی کلی رابط',contrast:'شدت کنتراست رابط',scale:'مقیاس کلی رابط',storageWarn:'درصد آستانه هشدار'}[key])||'تنظیم مستقل محیط M-DOS'));let control;
    const val=key==='cfgTheme'?cfg.t:key==='cfgAccent'?cfg.a:key==='cfgWallpaper'?String(cfg.w):key==='fontSize'?String(cfg.f):key==='brightness'?String(cfg.br):key==='contrast'?String(mdosPrefs.contrast):key==='font'?mdosPrefs.font:key==='iconSize'?String(mdosPrefs.iconSize):key==='iconGrid'?String(mdosPrefs.iconGrid):key==='scale'?String(mdosPrefs.scale):key==='taskbarPosition'?mdosPrefs.taskbarPosition:key==='taskbarSize'?mdosPrefs.taskbarSize:key==='sortMode'?mdosPrefs.sortMode:key==='defaultFolder'?mdosPrefs.defaultFolder:key==='backupFrequency'?mdosPrefs.backupFrequency:mdosPrefs[key];
    if(type==='toggle'){control=h('input');control.type='checkbox';control.checked=!!val;control.onchange=()=>{fn(control.checked);save()}}
    else if(type==='select'){control=mdosDropdown(opts,val,v=>{fn(v);save()},label)}
    else{control=h('input');control.type='range';control.min=opts[0];control.max=opts[1];control.value=val;control.style.width='130px';control.oninput=()=>{fn(+control.value);save()}}
-   card.append(textBox,control);content.append(card)
+   card.append(textBox,control);layer.append(card)
   });
-  if(name==='دسترس‌پذیری')mdosEventSettings(content);
   if(name==='امنیت') {const b=h('button','btn','بازکردن M-DOS Defender');b.onclick=()=>launch('sec');content.append(b)}
   if(name==='حریم خصوصی'){const b=h('button','btn s','مدیریت مجوزهای LLMPK');b.onclick=()=>{content.innerHTML='';settLegacy(content)};content.append(b)}
  };
  groups.forEach(([name,ico],i)=>{const b=h('button','li',`<b>${ico}</b><span>${name}</span>`);b.onclick=()=>renderGroup(i);b.style.justifyContent='flex-start';side.append(b);nav.push(b)});
- search.oninput=()=>{const q=search.value.trim().toLowerCase();if(!q){renderGroup(active);return}const matches=[];groups.forEach((g,i)=>g[2].forEach(item=>{if(item[0].toLowerCase().includes(q)||g[0].toLowerCase().includes(q))matches.push({g,i,item})}));content.innerHTML='';content.append(h('h3','','نتایج جستجو'));matches.forEach(m=>{const b=h('button','li',m.g[1]+' '+m.g[0]+' ← '+m.item[0]);b.onclick=()=>{search.value='';renderGroup(m.i)};content.append(b)});if(!matches.length)content.append(h('p','mu','نتیجه‌ای پیدا نشد'))};
+ search.oninput=()=>{const q=search.value.trim().toLowerCase();if(!q){renderGroup(active);return}const matches=[];groups.forEach((g,i)=>g[2].forEach(item=>{if(item[1]!=='h'&&(item[0].toLowerCase().includes(q)||g[0].toLowerCase().includes(q)))matches.push({g,i,item})}));content.innerHTML='';content.append(h('h3','','نتایج جستجو'));matches.forEach(m=>{const b=h('button','li',m.g[1]+' '+m.g[0]+' ← '+m.item[0]);b.onclick=()=>{search.value='';renderGroup(m.i)};content.append(b)});if(!matches.length)content.append(h('p','mu','نتیجه‌ای پیدا نشد'))};
  renderGroup(0);applyPrefs();
  const legacy=h('details');legacy.style.marginTop='14px';legacy.innerHTML='<summary>مدیریت پیشرفته، پوشه‌ها، مجوزهای LLMPK و پشتیبان‌گیری</summary><div id="legacySettings"></div>';main.append(legacy);settLegacy($('#legacySettings',legacy));
  const summary=legacy.querySelector('summary');
@@ -1229,7 +1229,7 @@ function showPackageDefenderReview(p,rawText,onApprove,onCancel){
 
 function pkgapp(el){let cur=null;
  const dz=h('label','card'),inp=h('input'),pv=h('div'),ls=h('div'),tb=h('div','row'),b1=h('button','btn s','⬇️ دانلود بسته نمونه'),b2=h('button','btn s','📋 کپی پرامپت ساخت llmpk با هوش مصنوعی');
- inp.type='file';inp.accept='*/*';inp.style.display='none';
+ inp.type='file';inp.accept='.llmpk,.json';inp.style.display='none';
  dz.style.cssText='flex-direction:column;border:2px dashed var(--acc);cursor:pointer;text-align:center;padding:24px;display:flex';dz.innerHTML='<b class="big">📥</b><b>فایل .llmpk را اینجا رها کن یا برای انتخاب کلیک کن</b>';dz.append(inp);
  const draw=()=>{ls.innerHTML='';const a=Object.values(lpk);if(!a.length)ls.append(h('p','mu','هنوز بسته‌ای نصب نشده است.'));
   a.forEach(p=>{const c=h('div','card',`${pkgLogo(p)?'<img alt="" src="'+esc(pkgLogo(p))+'" style="width:48px;height:48px;object-fit:contain;border-radius:9px;background:#fff;padding:3px">':'<b class="big">'+esc(p.icon||'🧩')+'</b>'}<div><b>${esc(p.name)}</b> <small class="mu">v${esc(p.version||'?')} · ${esc(p.id)}</small></div>`),mk=(t,f,cl='')=>{const b=h('button','btn s '+cl,t);b.onclick=f;c.append(b)};
@@ -1322,7 +1322,7 @@ function hub(el){el.style.cssText+=';display:flex;flex-direction:column;gap:10px
  [17,'ماشین‌حساب','محاسبات چهارعمل اصلی و پرانتز','ابزارهای روزمره'],[18,'یادداشت‌ها','ساخت و ذخیره یادداشت در Documents','ابزارهای روزمره'],[19,'تقویم','نمایش تقویم و انتخاب تاریخ','ابزارهای روزمره'],[20,'ساعت جهانی','نمایش ساعت شهرهای مختلف','ابزارهای روزمره'],[21,'زمان‌سنج','تایمر و کرنومتر','ابزارهای روزمره'],[22,'فهرست کارها','ثبت، تکمیل و حذف کارهای روزانه','ابزارهای روزمره'],[23,'یادآور','ساخت یادآور با اعلان مرورگر','ابزارهای روزمره'],[24,'یادداشت صوتی','ضبط صدا و ذخیره در فایل‌های M-DOS','ابزارهای روزمره'],
  [25,'آب‌وهوا','بازکردن پنل آب‌وهوای M-DOS','دسکتاپ'],[26,'ویجت ساعت','نمایش ساعت شناور روی دسکتاپ','دسکتاپ'],[27,'ویجت تقویم','نمایش تاریخ شناور روی دسکتاپ','دسکتاپ'],[28,'جستجوی سراسری','جستجوی هم‌زمان برنامه‌ها و فایل‌ها','دسکتاپ'],[29,'دسکتاپ مجازی','مدیریت فضاهای کاری مجازی','دسکتاپ'],[30,'چیدمان پنجره‌ها','تقسیم پنجره‌های باز به دو ستون','دسکتاپ'],[31,'سنجاق برنامه‌ها','انتخاب برنامه‌های تسک‌بار','دسکتاپ'],[32,'میان‌برهای صفحه‌کلید','تعریف Ctrl+Alt برای بازکردن برنامه‌ها','دسکتاپ'],
  [33,'مرورگر','بازکردن مرورگر داخلی M-DOS','اینترنت'],[34,'نشانک‌ها','ذخیره و بازکردن نشانی‌های مهم','اینترنت'],[35,'مدیر دریافت','دریافت فایل از نشانی اینترنتی','اینترنت'],[36,'تاریخچه مرور','مشاهده نشانی‌های بازشده در مرورگر داخلی','اینترنت'],[37,'اشتراک‌گذاری فایل','ارسال فایل با منوی اشتراک‌گذاری دستگاه','اینترنت'],[38,'ساخت QR','ساخت کد QR برای متن یا نشانی','اینترنت'],[39,'اعلان وب','فعال‌سازی و آزمایش اعلان مرورگر','اینترنت'],[40,'یادداشت وب','ثبت یادداشت برای هر نشانی اینترنتی','اینترنت'],
- [41,'پخش موسیقی','پخش فایل‌های صوتی ذخیره‌شده','رسانه و خلاقیت'],[42,'پخش ویدئو','پخش ویدئوهای ذخیره‌شده','رسانه و خلاقیت'],[43,'گالری تصاویر','نمایش تصاویر پوشه Images','رسانه و خلاقیت'],[44,'ویرایش عکس','تنظیم روشنایی و کنتراست تصویر','رسانه و خلاقیت'],[45,'نقاشی دیجیتال','رسم و ذخیره تصویر','رسانه و خلاقیت'],[46,'ضبط نمای M-DOS','تبدیل HTML و CSS قابل‌مشاهده به ویدئوی WebM','رسانه و خلاقیت'],[47,'عکس از صفحه','گرفتن تصویر از صفحه انتخاب‌شده','رسانه و خلاقیت'],[48,'بازی کوچک','بازی حدس عدد','رسانه و خلاقیت'],[49,'دستیار صوتی','اجرای چند فرمان ساده با صدا','راحتی'],[50,'مرکز کنترل سریع','کنترل روشنایی، صدا و وضعیت اتصال','راحتی']
+ [41,'پخش موسیقی','پخش فایل‌های صوتی ذخیره‌شده','رسانه و خلاقیت'],[42,'پخش ویدئو','پخش ویدئوهای ذخیره‌شده','رسانه و خلاقیت'],[43,'گالری تصاویر','نمایش تصاویر پوشه Images','رسانه و خلاقیت'],[44,'ویرایش عکس','تنظیم روشنایی و کنتراست تصویر','رسانه و خلاقیت'],[45,'نقاشی دیجیتال','رسم و ذخیره تصویر','رسانه و خلاقیت'],[46,'ضبط صفحه','ضبط صفحه‌نمایش و ذخیره ویدئو','رسانه و خلاقیت'],[47,'عکس از صفحه','گرفتن تصویر از صفحه انتخاب‌شده','رسانه و خلاقیت'],[48,'بازی کوچک','بازی حدس عدد','رسانه و خلاقیت'],[49,'دستیار صوتی','اجرای چند فرمان ساده با صدا','راحتی'],[50,'مرکز کنترل سریع','کنترل روشنایی، صدا و وضعیت اتصال','راحتی']
  ];
  const btn=(label,fn,cls='btn')=>{const b=h('button',cls,label);b.type='button';b.onclick=fn;return b},input=(ph='')=>{const x=h('input','in');x.placeholder=ph;return x},field=(label,node)=>{const w=h('div','field');w.append(h('label','',label),node);return w};
  const show=(id)=>{panel.innerHTML='';panel.style.display='block';const f=features.find(x=>x[0]===id);panel.append(h('div','row','<b>'+f[1]+'</b>'));const body=h('div');panel.append(body);const note=t=>body.append(h('p','mu',t)),action=(t,fn)=>body.append(btn(t,fn));
@@ -1373,15 +1373,17 @@ function hub(el){el.style.cssText+=';display:flex;flex-direction:column;gap:10px
   }else{
    const status=h('p','mu','آمادهٔ ضبط نمای M-DOS؛ بدون درخواست دسترسی ضبط صفحه.');
    const preview=h('div','card');preview.textContent='روش ضبط: بازسازی نمای قابل‌مشاهدهٔ M-DOS از ساختار HTML و CSS';
-   const fps=h('select','in');[['8','۸ فریم در ثانیه · سبک'],['12','۱۲ فریم در ثانیه · متعادل'],['15','۱۵ فریم در ثانیه · روان']].forEach(([v,t])=>{const o=h('option');o.value=v;o.textContent=t;fps.append(o)});fps.value='12';
-   let recorder=null,canvas=null,ctx=null,stream=null,videoTrack=null,raf=0,last=0,frames=0,parts=[],busy=false,stopping=false,frameError=null;
+   const fps=h('select','in');[['2','۲ فریم در ثانیه · بسیار سبک'],['3','۳ فریم در ثانیه · پیشنهادی'],['4','۴ فریم در ثانیه · روان‌تر']].forEach(([v,t])=>{const o=h('option');o.value=v;o.textContent=t;fps.append(o)});fps.value='3';
+   let recorder=null,canvas=null,ctx=null,stream=null,micStream=null,videoTrack=null,timer=0,frames=0,parts=[],busy=false,stopping=false,frameError=null;
+   const recordSize=()=>{const vw=Math.max(320,window.innerWidth||1280),vh=Math.max(240,window.innerHeight||720),scale=Math.min(1,1024/vw,640/vh);return{w:Math.max(320,Math.round(vw*scale)),hh:Math.max(240,Math.round(vh*scale))}};
    const controls=h('div','row');
    const startBtn=btn('● شروع ضبط نمای M-DOS',start,'btn');
    const stopBtn=btn('■ پایان و ذخیره ویدئو',stop,'btn s red');stopBtn.disabled=true;
-   controls.append(startBtn,stopBtn);
+   const micLabel=h('label','row');const micToggle=h('input');micToggle.type='checkbox';micToggle.checked=true;micToggle.style.cssText='width:18px;height:18px;accent-color:var(--acc)';micToggle.setAttribute('aria-label','ضبط صدای میکروفون');micLabel.append(micToggle,h('span','','🎙 ضبط صدای میکروفون'));
+   controls.append(startBtn,stopBtn,micLabel);
    function inlineClone(source,target){
     if(!source||!target||source.nodeType!==1||target.nodeType!==1)return;
-    const cs=getComputedStyle(source);let css='';
+    const cs=getComputedStyle(source);if(cs.display==='none'){target.remove();return}let css='';
     for(let i=0;i<cs.length;i++){
      const k=cs[i];let v='';
      try{v=cs.getPropertyValue(k)}catch(_){}
@@ -1431,7 +1433,7 @@ function hub(el){el.style.cssText+=';display:flex;flex-direction:column;gap:10px
     if(busy)return null;
     busy=true;
     try{
-     const w=Math.max(320,Math.min(1920,window.innerWidth||1280)),hh=Math.max(240,Math.min(1200,window.innerHeight||720));
+     const {w,hh}=recordSize();
      const clone=document.documentElement.cloneNode(true);
      if(!clone)throw Error('کپی ساختار HTML ساخته نشد.');
      inlineClone(document.documentElement,clone);
@@ -1462,7 +1464,7 @@ function hub(el){el.style.cssText+=';display:flex;flex-direction:column;gap:10px
      if(frameCanvas.width!==w||frameCanvas.height!==hh){frameCanvas.width=w;frameCanvas.height=hh}
      frameCtx.clearRect(0,0,w,hh);frameCtx.drawImage(img,0,0,w,hh);
      // Keep the readback check: never start a recording with an unsafe frame.
-     frameCtx.getImageData(0,0,1,1);
+     if(frames===0)frameCtx.getImageData(0,0,1,1);
      frames++;
      try{videoTrack?.requestFrame?.()}catch(_){}
      return true;
@@ -1472,12 +1474,12 @@ function hub(el){el.style.cssText+=';display:flex;flex-direction:column;gap:10px
      return false;
     }finally{busy=false}
    }
-   function tick(t){if(!recorder||recorder.state!=='recording')return;const interval=1000/(+fps.value||12);if(t-last>=interval&&!busy){last=t;renderFrame().then(ok=>{if(ok===false){status.textContent='ضبط متوقف شد: '+(frameError?.message||'ساخت فریم ناموفق بود.');stop()}})}raf=requestAnimationFrame(tick)}
+   async function tick(){if(!recorder||recorder.state!=='recording')return;timer=setTimeout(async()=>{if(!recorder||recorder.state!=='recording')return;const ok=await renderFrame();if(ok===false){status.textContent='ضبط متوقف شد: '+(frameError?.message||'ساخت فریم ناموفق بود.');stop();return}tick()},Math.max(220,1000/(+fps.value||3)))}
    async function start(){
     try{
      if(typeof MediaRecorder==='undefined')throw Error('این مرورگر از ساخت ویدئو پشتیبانی نمی‌کند.');
      if(!HTMLCanvasElement.prototype.captureStream)throw Error('تبدیل بوم به جریان ویدئو در این مرورگر پشتیبانی نمی‌شود.');
-     const w=Math.max(320,Math.min(1920,window.innerWidth||1280)),hh=Math.max(240,Math.min(1200,window.innerHeight||720));
+     const {w,hh}=recordSize();
      canvas=document.createElement('canvas');canvas.width=w;canvas.height=hh;ctx=canvas.getContext('2d',{alpha:false});
      if(!ctx)throw Error('ساخت بوم ضبط ناموفق بود.');
      frames=0;parts=[];stopping=false;frameError=null;
@@ -1485,7 +1487,13 @@ function hub(el){el.style.cssText+=';display:flex;flex-direction:column;gap:10px
      if(firstFrameOK!==true)throw Error(status.textContent||'ساخت فریم امن ناموفق بود.');
      // Manual capture avoids browsers that only emit a canvas frame after a paint invalidation.
      stream=canvas.captureStream(0);videoTrack=stream.getVideoTracks()[0]||null;
-     const types=['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'];
+     if(micToggle.checked){
+      if(!navigator.mediaDevices?.getUserMedia)throw Error('دسترسی میکروفون در این مرورگر در دسترس نیست؛ صفحه باید در محیط امن HTTPS یا localhost اجرا شود.');
+      status.textContent='درخواست اجازه میکروفون…';
+      micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false});
+      const audioTracks=micStream.getAudioTracks();if(!audioTracks.length)throw Error('میکروفونی برای ضبط پیدا نشد.');audioTracks.forEach(t=>stream.addTrack(t));
+     }
+     const types=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];
      const mt=types.find(x=>MediaRecorder.isTypeSupported?.(x));
      recorder=new MediaRecorder(stream,mt?{mimeType:mt}:undefined);
      recorder.ondataavailable=e=>{if(e.data&&e.data.size>0)parts.push(e.data)};
@@ -1493,18 +1501,18 @@ function hub(el){el.style.cssText+=';display:flex;flex-direction:column;gap:10px
      recorder.onstop=save;
      recorder.start(1000);
      try{videoTrack?.requestFrame?.()}catch(_){}
-     last=0;raf=requestAnimationFrame(tick);startBtn.disabled=true;stopBtn.disabled=false;fps.disabled=true;
-     status.textContent='در حال ضبط نمای HTML/CSS صفحهٔ M-DOS…';
+     startBtn.disabled=true;stopBtn.disabled=false;fps.disabled=true;micToggle.disabled=true;
+     status.textContent=micStream?'در حال ضبط تصویر و صدای میکروفون…':'در حال ضبط تصویر بدون صدا…';tick();
     }catch(e){status.textContent='شروع ضبط نشد: '+e.message;toast('ضبط نمای M-DOS',e.message);cleanup()}
    }
-   function stop(){if(stopping)return;stopping=true;if(raf)cancelAnimationFrame(raf);raf=0;if(recorder&&recorder.state==='recording'){status.textContent='در حال نهایی‌سازی ویدئو…';try{recorder.requestData()}catch(_){}try{recorder.stop()}catch(e){status.textContent='توقف ضبط ناموفق: '+e.message;cleanup()}}else cleanup()}
+   function stop(){if(stopping)return;stopping=true;if(timer)clearTimeout(timer);timer=0;if(recorder&&recorder.state==='recording'){status.textContent='در حال نهایی‌سازی ویدئو…';try{recorder.requestData()}catch(_){}try{recorder.stop()}catch(e){status.textContent='توقف ضبط ناموفق: '+e.message;cleanup()}}else cleanup()}
    async function save(){
     try{const mime=recorder?.mimeType||parts.find(x=>x.type)?.type||'video/webm';const video=new Blob(parts,{type:mime});if(frames<1)throw Error('هیچ فریم تصویری ثبت نشده است.');if(!video.size)throw Error('مرورگر هیچ دادهٔ ویدئویی تحویل نداد؛ ضبط را چند ثانیه ادامه بده و دوباره امتحان کن.');const saved=await fsWriteFile('/Videos','mdos-view-'+Date.now()+'.webm',video,mime);status.textContent='ویدئو ذخیره شد: '+saved.path+' · '+mdosFormatBytes(video.size)+' · '+frames+' فریم';toast('ویدئوی M-DOS ذخیره شد',saved.path)}catch(e){status.textContent='ذخیره ناموفق: '+e.message;toast('ذخیره ویدئو',e.message)}finally{cleanup()}
    }
-   function cleanup(){if(raf)cancelAnimationFrame(raf);raf=0;stream?.getTracks().forEach(t=>t.stop());stream=null;videoTrack=null;recorder=null;parts=[];canvas=null;ctx=null;busy=false;startBtn.disabled=false;stopBtn.disabled=true;fps.disabled=false;stopping=false}
+   function cleanup(){if(timer)clearTimeout(timer);timer=0;stream?.getTracks().forEach(t=>{try{t.stop()}catch(_){}});micStream?.getTracks().forEach(t=>{try{t.stop()}catch(_){}});micStream=null;stream=null;videoTrack=null;recorder=null;parts=[];canvas=null;ctx=null;busy=false;startBtn.disabled=false;stopBtn.disabled=true;fps.disabled=false;micToggle.disabled=false;stopping=false}
    action('پاک‌کردن وضعیت',()=>{if(recorder?.state==='recording')return toast('ضبط','ابتدا ضبط را متوقف کن.');status.textContent='آمادهٔ ضبط نمای M-DOS.'});
    body.append(field('کیفیت ضبط',fps),controls,status,preview);
-   note('این روش از HTML و CSS قابل‌مشاهدهٔ M-DOS فریم می‌سازد و آن‌ها را به WebM تبدیل می‌کند؛ بنابراین پنجرهٔ انتخاب صفحهٔ مرورگر لازم نیست. فقط محتوای DOM بازسازی می‌شود: ویدئوهای در حال پخش، محتوای canvas داخلی، بعضی فونت‌ها/تصاویر خارجی و جلوه‌های خاص ممکن است دقیقاً مانند ضبط واقعی صفحه ثبت نشوند. صدای سیستم نیز ضبط نمی‌شود.');
+   note('برای کاهش فشار پردازنده، ضبط DOM به ۲ تا ۴ فریم در ثانیه و حداکثر اندازه ۱۰۲۴×۶۴۰ محدود شده است؛ فقط اولین فریم بررسی کامل امنیت Canvas می‌شود. صدای میکروفون با اجازهٔ جداگانه ضبط می‌شود؛ صدای سیستم و صدای برنامه‌های دیگر ضبط نمی‌شود. این روش نمای HTML/CSS را بازسازی می‌کند و ویدئوهای در حال پخش یا محتوای Canvas داخلی ممکن است دقیقاً ثبت نشوند.');
   }
  }
 
@@ -1536,11 +1544,11 @@ function mbot(el){
  const bubble=(who,msg)=>{const b=h('div','mbot-bubble '+(who==='me'?'user':'assistant'));const label=h('b','',who==='me'?'شما':'🤖 M-Bot');const body=h('div','',esc(String(msg)));body.style.whiteSpace='pre-wrap';body.style.overflowWrap='anywhere';b.append(label,body);log.append(b);log.scrollTop=log.scrollHeight};
  const pathOf=s=>{let p=s.trim().replace(/^\/+|\/+$/g,'');return safeFsParts(p)};
  async function changePin(pin){if(pin.length<4)throw Error('رمز باید حداقل ۴ نویسه باشد.');if(pin.length<8&&!confirm('این رمز کوتاه و ضعیف‌تر از حد توصیه‌شده است. با همین رمز ادامه می‌دهی؟'))throw Error('تغییر رمز لغو شد؛ یک رمز طولانی‌تر انتخاب کن.');if(pin.length>256)throw Error('رمز بیش از حد طولانی است.');if(!crypto.subtle)throw Error('رمزنگاری امن در این مرورگر در دسترس نیست.');const salt=crypto.getRandomValues(new Uint8Array(16));const key=await crypto.subtle.importKey('raw',new TextEncoder().encode(pin),'PBKDF2',false,['deriveBits']);const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt,iterations:310000,hash:'SHA-256'},key,256);const hash=Array.from(new Uint8Array(bits),b=>b.toString(16).padStart(2,'0')).join('');S('mdosLock',{algorithm:'PBKDF2-SHA256',iterations:310000,salt:Array.from(salt),hash});S('mdosLockAttempts',{count:0,blockedUntil:0});return 'رمز قفل M-DOS با موفقیت تغییر کرد.'}
- async function wiki(q){if(!navigator.onLine)throw Error('آفلاین هستی و این موضوع در دانش داخلی من موجود نیست.');const url='https://fa.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(q.trim().replace(/\s+/g,'_'));const r=await fetch(url,{headers:{Accept:'application/json'}});if(!r.ok)throw Error('مقاله‌ای در ویکی‌پدیای فارسی پیدا نشد؛ نام دقیق‌تری امتحان کن.');const d=await r.json();return (d.extract||'خلاصه‌ای در دسترس نیست.')+(d.content_urls?.desktop?.page?'\n\nمنبع: '+d.content_urls.desktop.page:'')}
+ async function wiki(q){if(!navigator.onLine)throw Error('آفلاین هستی و این موضوع در دانش داخلی من موجود نیست.');const url='https://fa.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(q.trim().replace(/\s+/g,'_'));const r=await fetch(url,{headers:{Accept:'application/json'}});if(!r.ok)throw Error('مقاله‌ای در گوگلی فارسی پیدا نشد؛ نام دقیق‌تری امتحان کن.');const d=await r.json();return (d.extract||'خلاصه‌ای در دسترس نیست.')+(d.content_urls?.desktop?.page?'\n\nمنبع: '+d.content_urls.desktop.page:'')}
  async function run(raw){const q=raw.trim();if(!q)return; bubble('me',q);input.value='';autoGrow();send.disabled=true;send.textContent='…';const s=q.toLowerCase();try{
   const learned=(L('mdosMbotLessons',[])||[]).find(x=>x.q.trim().toLocaleLowerCase()===q.toLocaleLowerCase());if(learned){bubble('bot',learned.a);return}
   if(/^(سلام|درود|hi|hello)/i.test(q)){bubble('bot','سلام! من M-Bot هستم. می‌توانم فایل‌های M-DOS را فهرست، بخوانم، ایجاد یا به سطل بازیافت منتقل کنم؛ رمز قفل را تغییر بدهم و برنامه‌های داخلی را باز کنم.');return}
-  if(/(راهنما|چه کار|قابلیت|help)/i.test(q)){bubble('bot','فرمان‌های قابل اجرا:\n• «فایل‌های /Documents را فهرست کن»\n• «محتوای /Documents/readme.txt را بخوان»\n• «در /Documents فایلی به نام test.txt با متن سلام بساز»\n• «فایل /Documents/test.txt را حذف کن» (با تأیید)\n• «برنامه تنظیمات را باز کن» یا «مدیریت فایل را باز کن»\n• «رمز را تغییر بده به [رمز حداقل ۸ نویسه]»\n• «درباره [موضوع] توضیح بده» (در صورت اتصال، ویکی‌پدیا)\nM-Bot فقط به امکانات M-DOS و فایل‌های مجازی آن دسترسی دارد.');return}
+  if(/(راهنما|چه کار|قابلیت|help)/i.test(q)){bubble('bot','فرمان‌های قابل اجرا:\n• «فایل‌های /Documents را فهرست کن»\n• «محتوای /Documents/readme.txt را بخوان»\n• «در /Documents فایلی به نام test.txt با متن سلام بساز»\n• «فایل /Documents/test.txt را حذف کن» (با تأیید)\n• «برنامه تنظیمات را باز کن» یا «مدیریت فایل را باز کن»\n• «رمز را تغییر بده به [رمز حداقل ۸ نویسه]»\n• «درباره [موضوع] توضیح بده» (در صورت اتصال، گوگل)\nM-Bot فقط به امکانات M-DOS و فایل‌های مجازی آن دسترسی دارد.');return}
   let m=q.match(/(?:رمز|گذرواژه).{0,30}?(?:تغییر|عوض).{0,20}?(?:به|بشه|شود)\s*[:：]?\s*(\S+)/i)||q.match(/(?:تغییر|عوض).{0,20}?(?:رمز|گذرواژه).{0,20}?(?:به)\s*[:：]?\s*(\S+)/i);
   if(m){if(!confirm('رمز قفل M-DOS واقعاً تغییر کند؟')){bubble('bot','تغییر رمز لغو شد.');return}bubble('bot',await changePin(m[1]));return}
   if(/(?:فایل.?ها|فهرست فایل|لیست فایل)/i.test(q)){const pm=q.match(/\/(?:[\w\u0600-\u06FF.-]+\/?)*|(?:Desktop|Documents|Downloads|Images|Videos|Audio|Archives|Other)/i);const path=pm?pm[0]:'/';const d=node(pathOf(path));if(!d||d.t!=='d')throw Error('پوشه پیدا نشد: '+path);const lines=Object.entries(d.c).map(([n,v])=>(v.t==='d'?'📁 ':'📄 ')+n+(v.t==='f'?' · '+(v.size||String(v.v||'').length)+' بایت':''));bubble('bot',lines.length?('محتویات '+path+':\n'+lines.join('\n')):'این پوشه خالی است.');return}
@@ -1553,106 +1561,13 @@ function mbot(el){
   m=q.match(/(?:تنظیمات|مدیریت فایل|فایل منیجر|مرورگر|ترمینال|یادداشت|مرکز امنیت|فروشگاه|ام‌استور|m-store|تنظیمات سیستم)/i);
   if(m&&/(?:باز|اجرا|برو|بیاور|نمایش|راه.?اندازی|open|launch)/i.test(q)){const t=m[0],id=/تنظیمات/.test(t)?'set':/(?:مدیریت فایل|فایل منیجر)/.test(t)?'expl':/فایل/.test(t)?'expl':/مرورگر/.test(t)?'web':/ترمینال/.test(t)?'term':/یادداشت/.test(t)?'note':/امنیت/.test(t)?'sec':'mst';launch(id);bubble('bot','درخواست بازکردن «'+t+'» به مدیر پنجره‌های M-DOS ارسال شد.');return}
   m=q.match(/(?:درباره|چیست|کیست|توضیح بده|اطلاعات).{0,15}?(?:درباره)?\s+(.+)/i);
-  if(m){status.textContent='در حال جست‌وجوی ویکی‌پدیا…';const ans=await wiki(m[1]);status.textContent='پاسخ از ویکی‌پدیای فارسی دریافت شد.';bubble('bot',ans);return}
+  if(m){status.textContent='در حال جست‌وجوی گوگل…';const ans=await wiki(m[1]);status.textContent='پاسخ از گوگلی فارسی دریافت شد.';bubble('bot',ans);return}
   const words=q.toLocaleLowerCase().split(/[\s،,.!?؟؛:]+/).filter(w=>w.length>2);const docs=L('mdosMbotDocs',[])||[];const docHit=docs.map(d=>({d,score:words.reduce((n,w)=>n+((d.text||'').toLocaleLowerCase().includes(w)?1:0),0)})).sort((a,b)=>b.score-a.score)[0];if(docHit&&docHit.score>0){const ix=words.map(w=>(docHit.d.text||'').toLocaleLowerCase().indexOf(w)).filter(n=>n>=0).sort((a,b)=>a-b)[0]||0;const excerpt=(docHit.d.text||'').slice(Math.max(0,ix-350),Math.min((docHit.d.text||'').length,ix+1800));bubble('bot','از فایل دانش «'+docHit.d.name+'» این بخش را پیدا کردم:\n\n'+excerpt);return}
   const batteryInfo=async()=>{if(!navigator.getBattery)return 'اطلاعات باتری توسط این مرورگر ارائه نمی‌شود.';try{const b=await navigator.getBattery();return 'شارژ باتری: '+Math.round(b.level*100)+'٪ · '+(b.charging?'در حال شارژ':'بدون شارژر')}catch{return 'خواندن وضعیت باتری ممکن نشد.'}};const local=[[/ساعت|تاریخ/,'زمان محلی دستگاه: '+new Date().toLocaleString('fa-IR')],[/باتری/ ,await batteryInfo()],[/اینترنت|شبکه|اتصال/,'وضعیت شبکه: '+(navigator.onLine?'آنلاین':'آفلاین')],[/وضعیت|سیستم/,'M-DOS در مرورگر اجرا می‌شود. اتصال: '+(navigator.onLine?'آنلاین':'آفلاین')+' · تعداد فایل‌های ثبت‌شده: '+fsWalk().length],[/رمز|گذرواژه/,'برای تغییر رمز بنویس: «رمز را تغییر بده به [رمز حداقل ۸ نویسه]».']];const hit=local.find(x=>x[0].test(q));if(hit){bubble('bot',hit[1]);return}
-  if(navigator.onLine){status.textContent='موضوع ناشناخته است؛ بررسی ویکی‌پدیا…';const ans=await wiki(q);status.textContent='پاسخ آنلاین از ویکی‌پدیا.';bubble('bot',ans)}else bubble('bot','این مورد را در دانش داخلی محدودم پیدا نکردم و اکنون آفلاین هستی. برای این پرسش به منبع محلی اضافه‌شده یا اتصال اینترنت نیاز دارم.');
+  if(navigator.onLine){status.textContent='موضوع ناشناخته است؛ بررسی گوگل…';const ans=await wiki(q);status.textContent='پاسخ آنلاین از گوگل.';bubble('bot',ans)}else bubble('bot','این مورد را در دانش داخلی محدودم پیدا نکردم و اکنون آفلاین هستی. برای این پرسش به منبع محلی اضافه‌شده یا اتصال اینترنت نیاز دارم.');
  }catch(e){logError('فرمان M-Bot',e);const detail=(e&&e.message)?e.message:String(e||'خطای نامشخص'),stack=e?.stack?String(e.stack).split('\n').slice(0,5).join('\n'):'';bubble('bot','⚠️ اجرای فرمان با خطا متوقف شد.\nکد وضعیت: MBOT-CMD-001\nعلت: '+detail+'\nجزئیات: '+(stack||'جزئیات فنی در گزارش خطا ذخیره شد.')+'\nپیشنهاد: گزارش خطا را از بالای پنجره باز کن و متن آن را برای بررسی نگه دار.');status.textContent='● خطا · '+detail.slice(0,90)}finally{send.disabled=false;send.textContent='ارسال ➤'}}
  send.onclick=()=>run(input.value);input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();run(input.value)}});input.addEventListener('focus',()=>{status.textContent='● کادر پیام فعال است · آماده دریافت متن'});input.addEventListener('blur',()=>{if(!send.disabled)status.textContent='● آماده‌به‌کار · آفلاین'});bubble('bot','آماده‌ام. پیام خودت را بنویس یا از «آموزش» برای یاددادن پاسخ‌های جدید استفاده کن.');el.append(head,status,log,chips,form,lessonsPanel);requestAnimationFrame(()=>{input.disabled=false;input.readOnly=false;input.focus({preventScroll:true})});
 }
-
-
-/* ---------- M-DOS PARTY: whole-desktop celebration mode ---------- */
-function mdosParty(el){
- const styleId='mdos-party-style';
- if(!document.getElementById(styleId)){
-  const st=document.createElement('style');st.id=styleId;st.textContent=`
-   @keyframes mdosPartyDance{0%,100%{transform:translate(0,0) rotate(0) scale(1)}20%{transform:translate(3px,-4px) rotate(1.2deg) scale(1.015)}45%{transform:translate(-3px,3px) rotate(-1deg) scale(.99)}70%{transform:translate(2px,2px) rotate(.7deg) scale(1.01)}}
-   @keyframes mdosPartyHue{0%{filter:hue-rotate(0deg)}50%{filter:hue-rotate(75deg)}100%{filter:hue-rotate(0deg)}}
-   @keyframes mdosPartyFloat{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-13px) rotate(4deg)}}
-   .mdos-party-dance .win,.mdos-party-dance .ico,.mdos-party-dance .tk,.mdos-party-dance .pi,.mdos-party-dance #tasks{animation:mdosPartyDance 1.15s ease-in-out infinite}
-   .mdos-party-hue #desk,.mdos-party-hue #tasks,.mdos-party-hue .win{animation:mdosPartyHue 4s ease-in-out infinite}
-   .mdos-party-float .ico,.mdos-party-float .tk{animation:mdosPartyFloat 1.6s ease-in-out infinite}
-   .mdos-party-rainbow #desk{background-image:linear-gradient(125deg,#ffcf33aa,#ff5c8aaa,#7d7bffaa,#4de1d0aa)!important;background-size:300% 300%!important;animation:mdosPartyHue 5s linear infinite}
-   @media(prefers-reduced-motion:reduce){.mdos-party-dance .win,.mdos-party-dance .ico,.mdos-party-dance .tk,.mdos-party-dance .pi,.mdos-party-dance #tasks,.mdos-party-hue #desk,.mdos-party-hue #tasks,.mdos-party-hue .win,.mdos-party-float .ico,.mdos-party-float .tk,.mdos-party-rainbow #desk{animation:none!important}}
-   #mdosPartyCanvas{position:fixed;inset:0;width:100%;height:100%;z-index:99990;pointer-events:none}
-   .mdos-party-panel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-   .mdos-party-panel button{min-height:54px;font-weight:700}
-   .mdos-party-panel .main{grid-column:1/-1;background:linear-gradient(120deg,#ffc400,#ff7a00);color:#171717;font-size:1.15rem;min-height:64px}
-   .mdos-party-status{padding:10px;border-radius:12px;background:var(--pn2);margin:10px 0;text-align:center}
-  `;document.head.append(st)
- }
- let running=false,until=0,timer=null,raf=null,audio=null,osc=[],canvas=null,ctx=null,particles=[],status,mainBtn;
- const clean=()=>{running=false;clearTimeout(timer);if(raf)cancelAnimationFrame(raf);raf=null;document.documentElement.classList.remove('mdos-party-dance','mdos-party-hue','mdos-party-float','mdos-party-rainbow');if(canvas){canvas.remove();canvas=null}if(audio){try{osc.forEach(o=>{try{o.stop()}catch{}});audio.close()}catch{}audio=null;osc=[]}if(mainBtn)mainBtn.textContent='🎉 شروع جشن!';if(status)status.textContent='جشن متوقف است';};
- const say=t=>{if(status)status.textContent=t};
- const sound=(kind='party')=>{try{if(!audio)audio=new (window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume();const now=audio.currentTime;const notes=kind==='drum'?[90,65,110]:kind==='cheer'?[523,659,784,988]:[261.6,329.6,392,523];notes.forEach((f,i)=>{const o=audio.createOscillator(),g=audio.createGain();o.type=kind==='drum'?'sine':'triangle';o.frequency.setValueAtTime(f,now+i*.09);g.gain.setValueAtTime(.0001,now+i*.09);g.gain.exponentialRampToValueAtTime(.12,now+i*.09+.025);g.gain.exponentialRampToValueAtTime(.0001,now+i*.09+.19);o.connect(g);g.connect(audio.destination);o.start(now+i*.09);o.stop(now+i*.09+.22);osc.push(o)});setTimeout(()=>{osc=[]},1000)}catch{}};
- const confetti=(count=90,stars=false)=>{if(!canvas){canvas=document.createElement('canvas');canvas.id='mdosPartyCanvas';document.body.append(canvas);ctx=canvas.getContext('2d')}canvas.width=innerWidth*devicePixelRatio;canvas.height=innerHeight*devicePixelRatio;ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);particles=Array.from({length:count},()=>({x:Math.random()*innerWidth,y:-Math.random()*innerHeight,v:1+Math.random()*4,s:3+Math.random()*6,a:Math.random()*6.28,h:Math.random()*360,star:stars}));const draw=()=>{if(!canvas)return;ctx.clearRect(0,0,innerWidth,innerHeight);particles.forEach(p=>{p.y+=p.v;p.x+=Math.sin(p.y/25+p.a)*1.3;p.a+=.04;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.a);ctx.fillStyle=`hsl(${p.h},95%,60%)`;if(p.star){ctx.font='20px sans-serif';ctx.fillText('★',0,0)}else ctx.fillRect(-p.s/2,-p.s/2,p.s,p.s*.65);ctx.restore();if(p.y>innerHeight+20){p.y=-10;p.x=Math.random()*innerWidth}});raf=requestAnimationFrame(draw)};if(!raf)draw()};
- const start=(mode='party',duration=15000)=>{clean();running=true;until=Date.now()+duration;const root=document.documentElement;
-  if(mode==='party'||mode==='disco'||mode==='drum'||mode==='cheer')root.classList.add('mdos-party-dance');
-  if(mode==='disco'||mode==='rainbow')root.classList.add('mdos-party-hue');
-  if(mode==='emoji')root.classList.add('mdos-party-float');
-  if(mode==='rainbow')root.classList.add('mdos-party-rainbow');
-  if(['party','confetti','stars','emoji'].includes(mode))confetti(mode==='party'?130:75,mode==='stars');
-  if(mode==='disco'||mode==='party')sound('party');else if(mode==='drum')sound('drum');else if(mode==='cheer')sound('cheer');
-  if(mode==='vibrate'&&navigator.vibrate)navigator.vibrate([150,80,150,80,250]);
-  const labels={party:'🎉 جشن کامل در حال اجراست — ۶۰ ثانیه',disco:'🪩 رقص نور روی محیط M-DOS',confetti:'🎊 باران کاغذرنگی',stars:'⭐ بارش ستاره',rainbow:'🌈 رنگین‌کمان روی دسکتاپ',drum:'🥁 طبل هیجان',cheer:'👏 تشویق جشن',emoji:'😎 شکلک‌های شناور',countdown:'⏳ شمارش معکوس جشن',vibrate:'📳 لرزش کوتاه دستگاه'};
-  say(labels[mode]||'جشن فعال است');if(mainBtn)mainBtn.textContent='⏹ توقف جشن';
-  const tick=()=>{if(!running)return;const left=Math.max(0,Math.ceil((until-Date.now())/1000));if(mode==='countdown')say('🎉 شروع جشن در '+left+' ثانیه…');if(left<=0){clean();say('🎉 جشن تمام شد!');return}timer=setTimeout(tick,250)};tick();
- };
- const panel=document.createElement('div');panel.className='mdos-party-panel';
- const addBtn=(label,fn,cls='')=>{const b=document.createElement('button');b.className='btn '+cls;b.textContent=label;b.onclick=fn;panel.append(b);return b};
- mainBtn=addBtn('🎉 شروع جشن!',()=>start('party',60000),'main');
- addBtn('🪩 رقص نور',()=>start('disco'));
- addBtn('🎊 باران کاغذرنگی',()=>start('confetti'));
- addBtn('⭐ بارش ستاره',()=>start('stars'));
- addBtn('🌈 رنگین‌کمان',()=>start('rainbow'));
- addBtn('🥁 طبل هیجان',()=>start('drum'));
- addBtn('👏 صدای تشویق',()=>start('cheer'));
- addBtn('😎 رژه شکلک‌ها',()=>start('emoji'));
- addBtn('⏳ شمارش معکوس',()=>start('countdown',10000));
- addBtn('📳 لرزش جشن',()=>start('vibrate'));
- addBtn('⏹ توقف همه جلوه‌ها',()=>{clean();say('همه جلوه‌ها متوقف شدند')},'red');
- status=document.createElement('div');status.className='mdos-party-status';status.textContent='آماده‌ای؟ کل دسکتاپ M-DOS را به جشن تبدیل کن!';
- el.append(document.createElement('p'));el.lastChild.textContent='این برنامه روی دسکتاپ، آیکون‌ها، نوار وظیفه و پنجره‌های باز M-DOS جلوه اجرا می‌کند. جشن اصلی ۶۰ ثانیه است.';
- el.append(panel,status);
- const onResize=()=>{if(canvas){canvas.width=innerWidth*devicePixelRatio;canvas.height=innerHeight*devicePixelRatio}};window.addEventListener('resize',onResize);
- const observer=new MutationObserver(()=>{if(!el.isConnected){clean();observer.disconnect();window.removeEventListener('resize',onResize)}});observer.observe(document.body,{childList:true,subtree:true});
-}
-
-/* ---------- M-DOS automatic celebrations ---------- */
-const MDOS_EVENT_LIST=[
- {id:'mdos-birthday',name:'تولد M-DOS و مهراب مساحی',emoji:'🎂',desc:'۵ تیر؛ جشن زرد و طلایی با فواره شکلک و کاغذرنگی',calendar:'persian',month:4,day:5,theme:'birthday'},
- {id:'christmas',name:'کریسمس',emoji:'🎄',desc:'۲۵ دسامبر؛ برف، درخت و ستاره‌های زمستانی',calendar:'gregory',month:12,day:25,theme:'christmas'},
- {id:'yalda',name:'شب یلدا / چله',emoji:'🍉',desc:'۳۰ آذر؛ انارهای شناور و درخشش سرخ',calendar:'persian',month:9,day:30,theme:'yalda'},
- {id:'nowruz',name:'نوروز',emoji:'🌱',desc:'۱ فروردین؛ شکوفه‌های بهاری و سبزه‌های پروازکنان',calendar:'persian',month:1,day:1,theme:'nowruz'},
- {id:'ramadan',name:'آغاز ماه رمضان',emoji:'🌙',desc:'۱ رمضان؛ هلال ماه و فانوس‌های نورانی',calendar:'islamic',month:9,day:1,theme:'ramadan'},
- {id:'cyrus',name:'روز بزرگداشت کوروش',emoji:'🏛️',desc:'۷ آبان؛ نقش‌مایه‌های تاریخی و نور طلایی',calendar:'persian',month:8,day:7,theme:'cyrus'},
- {id:'newyear',name:'سال نو میلادی',emoji:'🎆',desc:'۱ ژانویه؛ شمارش معکوس و آتش‌بازی گرافیکی',calendar:'gregory',month:1,day:1,theme:'newyear'},
- {id:'eid-fitr',name:'عید فطر',emoji:'✨',desc:'۱ شوال؛ هلال، ستاره و نورهای جشن',calendar:'islamic',month:10,day:1,theme:'fitr'},
- {id:'eid-adha',name:'عید قربان',emoji:'🌟',desc:'۱۰ ذی‌الحجه؛ نقش‌مایه‌های هندسی و نورانی',calendar:'islamic',month:12,day:10,theme:'adha'},
- {id:'mehregan',name:'مهرگان',emoji:'🍂',desc:'۱۶ مهر؛ برگ‌های پاییزی و نور کهربایی',calendar:'persian',month:7,day:16,theme:'mehregan'}
-];
-const mdosDateParts=(date,calendar)=>{const locale=calendar==='persian'?'en-u-ca-persian-nu-latn':calendar==='islamic'?'en-u-ca-islamic-umalqura-nu-latn':'en-u-ca-gregory-nu-latn';const parts=new Intl.DateTimeFormat(locale,{day:'numeric',month:'numeric',year:'numeric'}).formatToParts(date);return Object.fromEntries(parts.filter(x=>['day','month','year'].includes(x.type)).map(x=>[x.type,+x.value]))};
-const mdosEventToday=(date=new Date())=>MDOS_EVENT_LIST.find(e=>{try{const p=mdosDateParts(date,e.calendar);return p.month===e.month&&p.day===e.day}catch{return false}})||null;
-let mdosEventTimer=null,mdosEventInterval=null,mdosEventRaf=0,mdosEventAudio=null;
-function mdosEventStop(){if(mdosEventTimer)clearTimeout(mdosEventTimer);mdosEventTimer=null;if(mdosEventRaf)cancelAnimationFrame(mdosEventRaf);mdosEventRaf=0;document.getElementById('mdosEventLayer')?.remove();document.body.classList.remove('mdos-event-active');if(mdosEventAudio){try{mdosEventAudio.close()}catch{}mdosEventAudio=null}}
-function mdosEventPlay(event,testing=false){mdosEventStop();const layer=document.createElement('div');layer.id='mdosEventLayer';layer.setAttribute('aria-hidden','true');layer.dataset.theme=event.theme;layer.innerHTML='<div class="mdos-event-title"></div><div class="mdos-event-sub"></div><div class="mdos-event-particles"></div>';layer.querySelector('.mdos-event-title').textContent=event.emoji+' '+event.name+' '+event.emoji;layer.querySelector('.mdos-event-sub').textContent=testing?'پیش‌نمایش آزمایشی مناسبت':'جشن خودکار امروز در M-DOS';document.body.append(layer);document.body.classList.add('mdos-event-active');
- const canvas=document.createElement('canvas');canvas.className='mdos-event-canvas';layer.append(canvas);const ctx=canvas.getContext('2d');let w=0,h=0,frame=0;const resize=()=>{w=innerWidth;h=innerHeight;canvas.width=Math.round(w*devicePixelRatio);canvas.height=Math.round(h*devicePixelRatio);ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0)};resize();const palette={birthday:['#ffd43b','#fff1a8','#ff8c42'],christmas:['#e8f7ff','#bde0fe','#d62828'],yalda:['#e63946','#f1c453','#8d0801'],nowruz:['#80ed99','#b7efc5','#f8edeb'],ramadan:['#f9c74f','#90be6d','#577590'],cyrus:['#d4af37','#f4e3b2','#8d6e36'],newyear:['#00bbf9','#fee440','#f15bb5'],fitr:['#cdb4db','#ffc8dd','#a2d2ff'],adha:['#e9c46a','#f4a261','#e76f51'],mehregan:['#e76f51','#f4a261','#e9c46a']}[event.theme]||['#ffd43b','#fff','#f08'];
- const symbols={birthday:['🎈','🎉','🎂','⭐'],christmas:['❄️','🎄','⭐','🎁'],yalda:['🍉','🍎','✨','❤️'],nowruz:['🌸','🌱','🦋','🌼'],ramadan:['🌙','🏮','✨','⭐'],cyrus:['🏛️','🟡','✦','☼'],newyear:['🎆','✨','🎇','⭐'],fitr:['🌙','✨','🕌','⭐'],adha:['🌟','✨','🟨','✦'],mehregan:['🍂','🍁','🌾','✨']}[event.theme]||['✨','🎉'];
- const count=event.theme==='birthday'?125:85;const particles=Array.from({length:count},(_,i)=>({x:Math.random()*w,y:Math.random()*h-h,v:1+Math.random()*3.2,s:3+Math.random()*7,a:Math.random()*6.28,spin:(Math.random()-.5)*.12,c:palette[i%palette.length],sym:symbols[i%symbols.length],phase:Math.random()*6.28}));
- const draw=()=>{ctx.clearRect(0,0,w,h);frame++;particles.forEach((p,i)=>{p.y+=p.v;p.x+=Math.sin(frame/28+p.phase)*(.5+(i%4));p.a+=p.spin;if(event.theme==='birthday'&&p.y<-35){p.y=h+20;p.x=Math.random()*w}else if(event.theme!=='birthday'&&p.y>h+35){p.y=-20;p.x=Math.random()*w}ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.a);if(event.theme==='ramadan'||event.theme==='cyrus'||event.theme==='fitr'||event.theme==='adha'){ctx.globalAlpha=.72;ctx.fillStyle=p.c;ctx.font=(14+p.s*2)+'px sans-serif';ctx.fillText(p.sym,0,0)}else{ctx.fillStyle=p.c;ctx.globalAlpha=.88;if(event.theme==='christmas'){ctx.beginPath();ctx.arc(0,0,p.s,0,Math.PI*2);ctx.fill()}else if(event.theme==='yalda'){ctx.font='20px sans-serif';ctx.fillText(p.sym,0,0)}else if(event.theme==='birthday'){ctx.beginPath();ctx.ellipse(0,0,p.s*.65,p.s,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#fff';ctx.beginPath();ctx.moveTo(0,p.s);ctx.lineTo(0,p.s+9);ctx.stroke()}else{ctx.beginPath();ctx.moveTo(0,-p.s);ctx.quadraticCurveTo(p.s*1.6,0,0,p.s);ctx.quadraticCurveTo(-p.s*1.6,0,0,-p.s);ctx.fill()}}ctx.restore()});mdosEventRaf=requestAnimationFrame(draw)};draw();
- // Best-effort short celebratory tones; browsers may block audio until a user gesture.
- try{const AC=window.AudioContext||window.webkitAudioContext;if(AC){mdosEventAudio=new AC();if(mdosEventAudio.state==='running'){[523,659,784].forEach((hz,i)=>{const o=mdosEventAudio.createOscillator(),g=mdosEventAudio.createGain();o.frequency.value=hz;o.type='sine';g.gain.setValueAtTime(.0001,mdosEventAudio.currentTime+i*.16);g.gain.exponentialRampToValueAtTime(.045,mdosEventAudio.currentTime+i*.16+.03);g.gain.exponentialRampToValueAtTime(.0001,mdosEventAudio.currentTime+i*.16+.28);o.connect(g);g.connect(mdosEventAudio.destination);o.start(mdosEventAudio.currentTime+i*.16);o.stop(mdosEventAudio.currentTime+i*.16+.3)})}}}catch{}
- mdosEventTimer=setTimeout(mdosEventStop,testing?18000:45000);
-}
-function mdosCheckAutomaticEvent(){const e=mdosEventToday();if(!e)return;const d=new Date(),key='mdos-event-played-'+e.id+'-'+d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate();if(localStorage.getItem(key)==='1')return;localStorage.setItem(key,'1');mdosEventPlay(e,false)}
-function mdosEventSettings(host){const box=document.createElement('div');box.className='card mdos-event-settings';box.innerHTML='<h3>🎊 مناسبت‌های خودکار M-DOS</h3><p class="mu">جلوه‌ها فقط در تاریخ هر مناسبت فعال می‌شوند؛ در روزهای دیگر قفل هستند. رویدادها پس از اولین اجرا در همان روز دوباره تکرار نمی‌شوند.</p>';const list=document.createElement('div');list.className='mdos-event-list';MDOS_EVENT_LIST.forEach(e=>{const row=document.createElement('div');row.className='mdos-event-row';const info=document.createElement('div');info.innerHTML='<b></b><small></small>';info.querySelector('b').textContent=e.emoji+' '+e.name;info.querySelector('small').textContent=e.desc;const badge=document.createElement('span');badge.className='mdos-event-lock';badge.textContent='🔒 زمان‌بندی‌شده';row.append(info,badge);list.append(row)});box.append(list);const note=document.createElement('p');note.className='mu';note.textContent='توجه: برای اجرای خودکار، M-DOS باید در آن تاریخ باز باشد. صدای کوتاه ممکن است به‌دلیل محدودیت autoplay مرورگر پخش نشود؛ جلوه‌های تصویری مستقل اجرا می‌شوند.';box.append(note);host.append(box)}
-const mdosEventStyle=document.createElement('style');mdosEventStyle.textContent=`
-.mdos-event-settings{margin-top:14px;padding:14px}.mdos-event-list{display:grid;gap:7px}.mdos-event-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 10px;border:1px solid var(--bd);border-radius:10px;background:var(--pn2)}.mdos-event-row small{display:block;color:var(--mu);margin-top:3px}.mdos-event-lock{font-size:11px;white-space:nowrap;color:var(--mu)}
-#mdosEventLayer{position:fixed;inset:0;z-index:1000000;pointer-events:none;overflow:hidden;background:radial-gradient(ellipse at center,transparent 35%,rgba(0,0,0,.13))}.mdos-event-canvas{position:absolute;inset:0;width:100%;height:100%}.mdos-event-title,.mdos-event-sub{position:absolute;z-index:2;left:50%;transform:translateX(-50%);text-align:center;color:#fff;text-shadow:0 3px 14px #0009;font-weight:900;width:min(92vw,900px)}.mdos-event-title{top:12%;font-size:clamp(23px,5vw,48px);animation:mdosEventTitle 1.1s ease-in-out infinite alternate}.mdos-event-sub{top:calc(12% + 62px);font-size:clamp(13px,2vw,18px)}#mdosEventLayer[data-theme="birthday"]{background:radial-gradient(circle at 50% 30%,#ffdc6b55,transparent 55%)}#mdosEventLayer[data-theme="christmas"]{background:linear-gradient(#08233b22,#dff6ff22)}#mdosEventLayer[data-theme="yalda"]{background:radial-gradient(circle at 50% 50%,#a4161a33,transparent 65%)}#mdosEventLayer[data-theme="nowruz"]{background:radial-gradient(circle at 50% 50%,#80ed9933,transparent 65%)}#mdosEventLayer[data-theme="ramadan"],#mdosEventLayer[data-theme="fitr"],#mdosEventLayer[data-theme="adha"]{background:radial-gradient(circle at 50% 35%,#d4af3733,transparent 60%)}#mdosEventLayer[data-theme="cyrus"]{background:radial-gradient(circle at 50% 50%,#c9a22733,transparent 65%)}#mdosEventLayer[data-theme="newyear"]{background:radial-gradient(circle at 50% 50%,#00bbf933,transparent 65%)}#mdosEventLayer[data-theme="mehregan"]{background:radial-gradient(circle at 50% 50%,#e76f5133,transparent 65%)}@keyframes mdosEventTitle{from{transform:translateX(-50%) scale(.97);filter:drop-shadow(0 0 4px #fff)}to{transform:translateX(-50%) scale(1.04);filter:drop-shadow(0 0 18px #fff)}}
-@media(prefers-reduced-motion:reduce){.mdos-event-title{animation:none}}
-`;document.head.append(mdosEventStyle);
-setTimeout(mdosCheckAutomaticEvent,1800);mdosEventInterval=setInterval(mdosCheckAutomaticEvent,60000);
 
 const APPS={mbot:{n:'M-Bot | دستیار هوشمند',i:'🤖',b:mbot},expl:{n:'مدیریت فایل',i:'📁',f:1,b:expl},term:{n:'ترمینال',i:'⌨️',b:term},web:{n:'مرورگر',i:'🌐',b:web},store:{n:'مخزن M-Repo',i:'📦',b:store},sec:{n:'مرکز امنیت',i:'🛡️',b:sec},mst:{n:'M-Store',i:'🏬',b:mstore},pkg:{n:'نصب‌کننده بسته llmpk',i:'📥',b:pkgapp},note:{n:'دفترچه یادداشت',i:'📝',f:1,b:note},tman:{n:'مدیر وظایف',i:'📊',b:tman},set:{n:'تنظیمات',i:'⚙️',b:sett},hub:{n:'مرکز امکانات',i:'✨',b:hub}};
 const ALL=()=>({...APPS,...Object.fromEntries(inst.filter(k=>TOOLS[k]).map(k=>[k,TOOLS[k]])),...Object.fromEntries(sinst.filter(k=>SA[k]).map(k=>[k,SA[k]])),...Object.fromEntries(Object.values(lpk).map(p=>['pk:'+p.id,{n:p.name,i:p.icon||'🧩',logo:pkgLogo(p),b:el=>runPkg(p,el)}]))}),PIN=[...new Set(['mbot',...(L('mdosPinnedApps',['expl','web','term','mst','pkg','hub'])||[])])],DESK=['expl','term','web','mst','pkg','store','sec','note','hub',...Object.keys(TOOLS)];
@@ -1664,7 +1579,7 @@ function hideTaskView(){$('#tv').classList.remove('open')}
 function switchDesk(n){activeDesk=Math.max(0,Math.min(deskCount-1,n));Object.entries(wins).forEach(([k,v])=>v.w.classList.toggle('desk-hidden',v.desktop!==activeDesk));topK=null;tbBuild();renderTaskView()}
 function renderTaskView(){const root=$('#tvDesks');if(!root)return;root.innerHTML='';for(let i=0;i<deskCount;i++){const card=h('button','tv-desk'+(i===activeDesk?' active':''));const names=Object.entries(wins).filter(([,v])=>v.desktop===i);card.innerHTML=`<strong>🖥 دسکتاپ ${i+1} ${i===activeDesk?'• فعال':''}</strong><div class="tv-wins">${names.length?names.map(([,v])=>`<span class="tv-win">${esc(v.A.i)} ${esc(v.A.n)}</span>`).join(''):'<span class="tv-win">بدون پنجره باز</span>'}</div>`;card.onclick=()=>{switchDesk(i);hideTaskView()};root.append(card)}}
 function fo(k){const w=wins[k].w;w.classList.remove('mn');w.style.zIndex=++z;topK=k;Object.entries(wins).forEach(([q,v])=>v.w.classList.toggle('act',q==k));tbBuild()}
-function shut(k){const host=wins[k]?.w;if(host){host.querySelectorAll('iframe').forEach(f=>{try{pkgW.delete(f.contentWindow)}catch{}});host.remove()}delete wins[k];topK=null;tbBuild()}
+function shut(k){if(k==='mplayer')xClose?.();const host=wins[k]?.w;if(host){host.querySelectorAll('iframe').forEach(f=>{try{pkgW.delete(f.contentWindow)}catch{}});host.remove()}delete wins[k];topK=null;tbBuild()}
 function launch(id,arg){const A=ALL()[id];if(!A)return;const k=arg!=null?id+':'+arg:id;if(wins[k]){if(wins[k].desktop!==activeDesk)switchDesk(wins[k].desktop);return fo(k)}
  rec=[id,...rec.filter(x=>x!=id)].slice(0,4);S('mrec',rec);
  const n=Object.keys(wins).length%8,w=h('div','win'),title=A.f&&arg?arg.split('/').pop():A.n,hd=h('div','hd',`${A.logo?'<img alt="" src="'+esc(A.logo)+'" style="width:24px;height:24px;object-fit:contain;border-radius:5px;background:#fff">':'<b>'+esc(A.i)+'</b>'}<span>${esc(title)}</span>`),bd=h('div','bd');
@@ -1879,6 +1794,146 @@ function startFirstRun(){if(!localStorage.getItem(FR_KEY)||!L('mdosProfile',null
 
 apply();build();renderTaskView();const savedIconPack=L('mdosIconPack','emoji');document.documentElement.dataset.iconpack=savedIconPack;if(savedIconPack!=='emoji'){const st=h('style');st.id='mdosIconPackStyle';st.textContent=savedIconPack==='mono'?'.ico b{filter:grayscale(1);font-size:30px}.pi{filter:grayscale(1)}':'.ico b{font-size:27px}.ico{font-size:11px}';document.head.append(st)}restoreFsFromDb();if(mdosPrefs.scanStartup&&localStorage.getItem(FR_KEY))setTimeout(()=>launch('sec'),2800);if(mdosPrefs.backupReminder&&localStorage.getItem(FR_KEY)){const period={daily:86400000,weekly:604800000,monthly:2592000000}[mdosPrefs.backupFrequency]||604800000;const last=+(localStorage.getItem('mdosLastBackup')||0);if(!last||Date.now()-last>period)setTimeout(()=>toast('یادآوری پشتیبان‌گیری','از بخش تنظیمات، یک نسخه پشتیبان از اطلاعاتت بگیر.'),4200)}if(mdosPrefs.clearOnExit)addEventListener('beforeunload',()=>localStorage.removeItem('mdosLastSearch'));
 setTimeout(()=>{$('#bt').style.opacity=0;setTimeout(()=>{$('#bt').remove();if(localStorage.getItem(FR_KEY)&&L('mdosProfile',null)){lock()}else{startFirstRun()}},500)},7500);
+
+/* M-DOS 5.9 additions */
+window.btn=(l,f,c='btn')=>{const b=h('button',c);b.type='button';b.textContent=l;b.onclick=f;return b};
+Object.entries({autoNext:true,repeatOne:false,shuffle:false,resume:true,autoplay:true,rate:'1',volume:100,seek:'10',subSize:18,gridView:false,showHidden:false,dnd:false,autoLock:'0',shortcuts:true}).forEach(([k,v])=>{if(mdosPrefs[k]===undefined)mdosPrefs[k]=v});
+const xToast=toast;toast=(...a)=>{if(!mdosPrefs.dnd)xToast(...a)};
+let xClose=null;
+function mdosPlayer(dir,name){
+ const old=wins.mplayer?.w,keep=old&&old.style.cssText,mx=old?.classList.contains('mx');if(old)shut('mplayer');
+ APPS.mplayer={n:'M-DOS Player',i:'▶️',b:bd=>xPlay(bd,dir,name)};launch('mplayer');
+ const w=wins.mplayer.w;w.classList.add('plw');if(keep){w.style.cssText=keep;w.classList.toggle('mx',mx);return}
+ const W=Math.min(innerWidth-16,640),H=Math.min(innerHeight-120,460);
+ Object.entries({l:(innerWidth-W)/2,t:40,w:W,h:H}).forEach(([k,v])=>w.style.setProperty('--'+k,v+'px'));
+}
+function xMovable(w){
+ const hd=w.querySelector('.hd'),grip=h('div','grip','◢');w.append(grip);
+ const drag=(el,fn)=>{el.style.touchAction='none';el.onpointerdown=e=>{if(e.target.tagName==='BUTTON'||w.classList.contains('mx'))return;const r={l:w.offsetLeft,t:w.offsetTop,w:w.offsetWidth,h:w.offsetHeight},x=e.clientX,y=e.clientY;el.setPointerCapture(e.pointerId);const z=+document.body.style.zoom||1;el.onpointermove=m=>fn(r,(m.clientX-x)/z,(m.clientY-y)/z);el.onpointerup=el.onpointercancel=()=>el.onpointermove=null}};
+ const set=(k,v)=>w.style.setProperty('--'+k,v+'px'),lim=(v,a,b)=>Math.max(a,Math.min(b,v));
+ drag(hd,(r,x,y)=>{set('l',lim(r.l+x,80-r.w,innerWidth-80));set('t',lim(r.t+y,0,innerHeight-100))});
+ drag(grip,(r,x,y)=>{set('w',lim(r.w+x,240,innerWidth));set('h',lim(r.h+y,180,innerHeight-52))});
+}
+async function xPlay(host,dir,name){
+ const all=Object.entries(node(dir)?.c||{}).filter(([,v])=>v.t==='f').map(([n])=>n),v=node(dir).c[name],path=[...dir,name].join('/'),ext=name.split('.').pop().toLowerCase();
+ let blob;try{blob=await fsReadNode(v)}catch(e){return xToast('فایل',e.message)}
+ S('mdosRecent',[path,...L('mdosRecent',[]).filter(x=>x!==path)].slice(0,20));
+ const url=URL.createObjectURL(blob),mime=blob.type||v.mime||'',box=h('div','plbox'),bar=h('div','row'),body=h('div'),title=h('b');let m=null,timer;
+ host.style.cssText='padding:0;display:flex;flex-direction:column;min-height:0;overflow:hidden';xMovable(host.parentElement);
+ body.style.cssText='flex:1;min-height:0;display:flex;align-items:center;justify-content:center';bar.style.flexWrap='wrap';title.textContent=name;title.dir='auto';
+ const close=()=>{clearTimeout(timer);if(m){m.pause();m.removeAttribute('src')}URL.revokeObjectURL(url);box.remove();xClose=null};xClose=close;
+ let full=false,hide;const show=()=>{clearTimeout(hide);box.classList.remove('idle');if(m?.tagName==='VIDEO')m.controls=true;if(full)hide=setTimeout(()=>{box.classList.add('idle');if(m?.tagName==='VIDEO')m.controls=false},3000)};
+ const setFull=on=>{full=on;box.classList.toggle('full',on);(on?document.body:host).append(box);if(on)box.requestFullscreen?.().catch(()=>{});else if(document.fullscreenElement)document.exitFullscreen();if(m&&!m.ended&&m.autoplay)m.play().catch(()=>{});show()};
+ box.addEventListener('pointerdown',show);box.xExit=()=>{if(full){setFull(false);return true}};
+ const B=(t,f)=>{const b=btn(t,f,'btn s');bar.append(b);return b};
+ const step=d=>{let i=all.indexOf(name);i=mdosPrefs.shuffle?Math.floor(Math.random()*all.length):(i+d+all.length)%all.length;mdosPlayer(dir,all[i])};
+ const video=mime.startsWith('video/')||/^(mp4|webm|mov|m4v|ogv|mkv|avi|3gp)$/.test(ext),audio=mime.startsWith('audio/')||/^(mp3|wav|ogg|m4a|aac|flac|opus|wma)$/.test(ext);
+ if(video||audio){
+  m=h(video?'video':'audio');m.controls=true;m.playsInline=true;m.src=url;m.style.cssText='width:100%;max-height:100%';
+  m.playbackRate=m.defaultPlaybackRate=+mdosPrefs.rate;m.volume=mdosPrefs.volume/100;m.autoplay=mdosPrefs.autoplay;
+  const key='mdosPos:'+path;
+  m.onloadedmetadata=()=>{const t=L(key,0);if(mdosPrefs.resume&&t<m.duration-5)m.currentTime=t};
+  m.ontimeupdate=()=>{if(m.currentTime>3)S(key,Math.floor(m.currentTime))};
+  m.onended=()=>{S(key,0);if(mdosPrefs.repeatOne){m.currentTime=0;m.play()}else if(mdosPrefs.autoNext)step(1)};
+  m.onerror=()=>{const p=h('p','mu');p.textContent='مرورگر این قالب یا کدک را پخش نمی‌کند.';body.append(p)};
+  body.append(m);
+  B('⏪',()=>m.currentTime-=+mdosPrefs.seek);B('⏩',()=>m.currentTime+=+mdosPrefs.seek);
+  const sp=B(mdosPrefs.rate+'×',()=>{const r=[.5,.75,1,1.25,1.5,2],n=r[(r.indexOf(m.playbackRate)+1)%r.length];m.playbackRate=n;sp.textContent=n+'×'});
+  for(const [k,t] of [['repeatOne','🔂'],['shuffle','🔀']]){const b=B(t+(mdosPrefs[k]?' ✓':''),()=>{mdosPrefs[k]=!mdosPrefs[k];S('mdosPrefs',mdosPrefs);b.textContent=t+(mdosPrefs[k]?' ✓':'')})}
+  B('😴 ۳۰دقیقه',()=>{clearTimeout(timer);timer=setTimeout(()=>m.pause(),18e5);xToast('تایمر خواب','تنظیم شد')});
+  B('🗕 کوچک',()=>{const w=host.parentElement;w.classList.remove('mx');Object.entries({l:innerWidth-256,t:innerHeight-290,w:248,h:220}).forEach(([k,v])=>w.style.setProperty('--'+k,v+'px'))});
+  if(video){
+   m.controlsList='nofullscreen';
+   if(document.pictureInPictureEnabled)B('▣ PiP',()=>m.requestPictureInPicture?.().catch(e=>xToast('PiP',e.message)));
+   const f=h('input');f.type='file';f.accept='.srt,.vtt';f.hidden=true;box.append(f);
+   f.onchange=async()=>{let t=await f.files[0].text();if(!t.startsWith('WEBVTT'))t='WEBVTT\n\n'+t.replace(/(\d),(\d{3})/g,'$1.$2');const tr=h('track');tr.default=true;tr.src='data:text/vtt;charset=utf-8,'+encodeURIComponent(t);m.append(tr);tr.track.mode='showing'};
+   B('💬 زیرنویس',()=>f.click());
+   const st=h('style');st.textContent=`video::cue{font-size:${+mdosPrefs.subSize}px}`;box.append(st);
+  }
+ }else if(mime.startsWith('image/')||/^(png|jpe?g|gif|webp|bmp|svg|avif)$/.test(ext)){const i=h('img');i.src=url;i.style.cssText='max-width:100%;max-height:100%;object-fit:contain';body.append(i)}
+ else if(ext==='pdf'){const f=h('iframe');f.src=url;f.style.cssText='width:100%;height:100%;border:0;background:#fff';body.append(f)}
+ else if(mime.startsWith('text/')||/^(txt|md|json|csv|log|js|css|html|srt|vtt)$/.test(ext)){const p=h('pre','out');p.textContent=(await blob.text()).slice(0,200000);p.style.cssText='width:100%;height:100%;overflow:auto';body.append(p)}
+ else{const p=h('p','mu');p.textContent='برای این نوع فایل نمایشگر داخلی وجود ندارد.';body.append(p)}
+ B('⏮',()=>step(-1));B('⏭',()=>step(1));
+ B('⛶ تمام‌صفحه',()=>setFull(!full));B('⬇',()=>mdosDownloadPath(path));
+ box.append(title,body,bar);if(!host.isConnected)return close();host.append(box);
+}
+function xTools(B,p,selected,sel,draw){
+ const one=()=>selected.size?[...selected]:sel()?[[...p(),sel()].join('/')]:[];
+ const get=path=>{const a=safeFsParts(path),n=a.pop();return{d:node(a),n,v:node(a)?.c?.[n]}};
+ const done=()=>{selected.clear();sv();draw()};
+ const each=async f=>{const t=one();if(!t.length)return toast('فایل','ابتدا تیک بزنید');try{for(const path of t)await f(get(path),path);done()}catch(e){xToast('خطا',e.message)}};
+ B('✎ تغییر نام',()=>each(({d,n,v})=>{const m=prompt('نام جدید:',n)?.trim();if(!m||m===n)return;if(/[\/\\]/.test(m)||d.c[m])throw Error('نام نامعتبر یا تکراری');d.c[m]=v;delete d.c[n]}));
+ for(const [label,move] of [['⧉ کپی',false],['➜ انتقال',true]])B(label,()=>{const to=prompt('پوشه مقصد:','/Documents');if(to===null)return;const parts=safeFsParts(to),dest=node(parts);if(dest?.t!=='d')return xToast('خطا','پوشه پیدا نشد');each(async({d,n,v},path)=>{if((parts.join('/')+'/').startsWith(path+'/'))throw Error('مقصد داخل خود پوشه است');if(move){if(d===dest)return;dest.c[uniqueFsName(dest,n)]=v;delete d.c[n]}else{if(v.t!=='f')throw Error('کپی پوشه پشتیبانی نمی‌شود');await fsWriteFile('/'+parts.join('/'),uniqueFsName(dest,n),await fsReadNode(v),v.mime)}})});
+ B('ℹ مشخصات',()=>each(({n,v},path)=>alert(`${n}\n/${path}\n${v.t==='d'?Object.keys(v.c).length+' مورد':mdosFormatBytes(v.size||0)+' · '+(v.mime||'')}`)));
+ B('★ علاقه‌مندی',()=>each((_,path)=>S('mdosFav',[...new Set([path,...L('mdosFav',[])])])));
+ for(const [t,k] of [['★ فهرست','mdosFav'],['🕘 اخیر','mdosRecent']])B(t,()=>{const list=L(k,[]),m=prompt(list.map((x,i)=>(i+1)+'. '+x).join('\n')||'خالی است','1'),path=list[m-1];if(path)mdosOpenFilePath(path)});
+ B('🔎 جستجو',()=>{const q=prompt('نام فایل:')?.toLowerCase();if(!q)return;const r=fsWalk().filter(x=>x.path.toLowerCase().includes(q)).slice(0,30),m=prompt(r.map((x,i)=>(i+1)+'. '+x.path).join('\n')||'نتیجه‌ای نیست','1');if(r[m-1])mdosOpenFilePath(r[m-1].path)});
+ B('▦ نما',()=>{mdosPrefs.gridView=!mdosPrefs.gridView;S('mdosPrefs',mdosPrefs);draw()});
+ B('📊 حافظه',async()=>{const e=await navigator.storage?.estimate?.();alert(e?mdosFormatBytes(e.usage)+' از '+mdosFormatBytes(e.quota):'در دسترس نیست')});
+}
+mdosOpenFilePath=path=>{const a=safeFsParts(path),n=a.pop(),v=node(a)?.c?.[n];if(!v)return xToast('فایل','فایل پیدا نشد');if(v.t==='d')return launch('expl',[...a,n].join('/'));mdosPlayer(a,n)};
+let xIdle;const xArm=()=>{clearTimeout(xIdle);if(+mdosPrefs.autoLock)xIdle=setTimeout(()=>{if(!document.querySelector('video,audio'))lock()},mdosPrefs.autoLock*6e4)};
+['pointerdown','keydown'].forEach(e=>addEventListener(e,xArm,true));xArm();
+addEventListener('keydown',e=>{if(!mdosPrefs.shortcuts)return;if(e.key==='Escape'){const b=document.querySelector('.plbox');if(b&&!b.xExit())shut('mplayer')}if(e.altKey&&e.code==='KeyE')launch('expl');if(e.altKey&&e.code==='KeyS')launch('set')});
+document.head.append(Object.assign(h('style'),{textContent:'.win.plw:not(.mx){inset:auto!important;left:var(--l)!important;top:var(--t)!important;width:var(--w)!important;height:var(--h)!important;min-width:240px;resize:none}.grip{position:absolute;right:0;bottom:0;padding:6px;cursor:nwse-resize;opacity:.6}.win.mx .grip{display:none}.plbox{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px;padding:8px 8px 22px;overflow:auto;background:var(--pn2)}.plbox.full{position:fixed;inset:0;z-index:99999;background:#000;color:#fff;padding:8px}.plbox.full.idle>:is(b,.row){display:none}@media(max-width:600px){.mdos-settings-shell{grid-template-columns:1fr!important}.mdos-settings-sidebar{position:static!important}}.fl.xg{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}'}));
+
+/* task bar overflow */
+const yTb=tbBuild;tbBuild=function(){yTb();const t=$('#tasks'),all=[...t.children];if(all.length<=6)return;
+ all.sort((a,b)=>b.classList.contains('run')-a.classList.contains('run'));t.replaceChildren(...all.slice(0,6));
+ const more=btn('▦',()=>{const o=h('div','yov'),close=()=>o.remove();o.onclick=e=>{if(e.target===o)close()};
+  const box=h('div','yls');box.append(h('b','','برنامه‌های فعال'));
+  Object.entries(wins).forEach(([k,v])=>{const r=h('div','row');r.append(btn(v.w.querySelector('.hd span')?.textContent||v.app,()=>{close();if(v.desktop!==activeDesk)switchDesk(v.desktop);v.w.classList.remove('mn');fo(k)},'btn yg'),btn('✕',()=>{shut(k);r.remove()},'btn s'));box.append(r)});
+  box.append(h('b','','سنجاق‌شده‌ها'));all.slice(6).forEach(b=>box.append(btn(b.title,()=>{close();b.click()},'btn s')));
+  box.append(btn('بستن',close,'btn'));o.append(box);document.body.append(o)},'tk');more.title='همه برنامه‌ها';t.append(more)};
+/* cable monitor mode */
+if(mdosPrefs.cableMode===undefined)mdosPrefs.cableMode=false;if(!mdosPrefs.cableScale)mdosPrefs.cableScale=65;
+let yBat=null;const yBlack=h('div');yBlack.id='yblack';yBlack.style.cssText='position:fixed;inset:0;background:#000;z-index:2147483647;touch-action:none';
+function yCable(){const on=!!mdosPrefs.cableMode;document.body.style.zoom=on?mdosPrefs.cableScale/100:'';
+ const dark=on&&yBat&&!yBat.charging;if(dark){document.querySelectorAll('video,audio').forEach(m=>m.pause());document.activeElement?.blur();document.documentElement.append(yBlack)}else yBlack.remove()}
+['keydown','keyup','keypress'].forEach(e=>addEventListener(e,ev=>{if(yBlack.isConnected){ev.preventDefault();ev.stopImmediatePropagation()}},true));
+navigator.getBattery?.().then(b=>{yBat=b;b.addEventListener('chargingchange',yCable);yCable()}).catch(()=>{});
+function ySetCable(v){if(v&&!yBat){toast('کابل‌مانیتور','این دستگاه وضعیت شارژ را گزارش نمی‌کند.');v=false}
+ else if(v&&!yBat.charging&&!confirm('گوشی به شارژ وصل نیست و صفحه همین حالا سیاه می‌شود. ادامه؟'))v=false;
+ mdosPrefs.cableMode=v;S('mdosPrefs',mdosPrefs);yCable()}
+/* advanced browser */
+function xWeb(el,k,arg){
+ el.style.cssText+='display:flex;flex-direction:column;padding:0;min-height:0';
+ const tabs=[],strip=h('div','ystrip'),nav=h('div','ystrip'),u=h('input','in'),view=h('div','yview');let cur,zoom=1,desk=false,engine=L('yEngine','google');
+ u.placeholder='جستجو یا آدرس';u.dir='auto';u.style.cssText='flex:1;min-width:130px';
+ const search=q=>(engine==='google'?'https://www.google.com/search?igu=1&q=':'https://fa.wikipedia.org/w/index.php?search=')+encodeURIComponent(q);
+ const norm=s=>{s=(s||'').trim();if(!s||s==='home')return'home';if(/^(https?:\/\/)?(www\.)?google\.com\/?$/i.test(s))return'https://www.google.com/webhp?igu=1';
+  const yt=s.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|shorts\/))([\w-]{11})/);if(yt)return'https://www.youtube.com/embed/'+yt[1];
+  if(!/^https?:\/\//i.test(s)){if(!/^[^\s\/]+\.[a-z]{2,}(\/\S*)?$/i.test(s))return search(s);s='https://'+s}
+  try{const x=new URL(s);return x.origin===location.origin?'home':x.href}catch{return search(s)}};
+ const list=(key,title)=>{cur.f.hidden=true;cur.home.hidden=false;cur.home.replaceChildren(h('b','',title));
+  const a=L(key,[]);a.forEach((x,i)=>{const r=h('div','row');r.append(btn(x,()=>go(x),'btn s yg'),btn('✕',()=>{a.splice(i,1);S(key,a);list(key,title)},'btn s'));cur.home.append(r)});
+  cur.home.append(btn('پاک کردن همه',()=>{S(key,[]);list(key,title)},'btn s'))};
+ const home=()=>{const p=cur.home,q=h('input','in');p.replaceChildren(h('b','',cur.priv?'زبانه خصوصی':'M-DOS Browser'),q);q.placeholder='جستجو در '+(engine==='google'?'گوگل':'ویکی‌پدیا');q.onkeydown=e=>{if(e.key==='Enter')go(q.value)};
+  const g=h('div','row');g.style.flexWrap='wrap';for(const x of ['google.com','fa.wikipedia.org',...L('yMarks',[]).slice(0,8)])g.append(btn(x.replace(/^https?:\/\/(www\.)?/,'').slice(0,28),()=>go(x),'btn s'));p.append(g)};
+ const paint=()=>{strip.replaceChildren(...tabs.map(t=>{const b=h('span','row');b.append(btn((t.priv?'🕶 ':'')+(t.url==='home'?'خانه':t.url.replace(/^https?:\/\/(www\.)?/,'').slice(0,16)),()=>pick(t),'btn s'+(t===cur?' p':'')),btn('✕',()=>drop(t),'btn s'));return b}),btn('＋',()=>add('home'),'btn s'),btn('🕶',()=>add('home',true),'btn s'));
+  u.value=cur.url==='home'?'':cur.url;tabs.forEach(t=>t.pane.hidden=t!==cur);S('yTabs',tabs.filter(t=>!t.priv).map(t=>t.url))};
+ const fit=()=>tabs.forEach(t=>{const s=zoom*(desk?Math.min(1,view.clientWidth/1200):1);t.f.style.cssText=`border:0;background:#fff;transform-origin:0 0;transform:scale(${s});width:${100/s}%;height:${100/s}%`});
+ const show=()=>{const x=cur.url;cur.home.hidden=x!=='home';cur.f.hidden=x==='home';if(x==='home'){cur.f.src='about:blank';home()}else cur.f.src=x;paint()};
+ const go=s=>{const x=norm(s);cur.hist.splice(++cur.i,99,x);cur.url=x;if(!cur.priv&&x!=='home')S('yHist',[x,...L('yHist',[]).filter(y=>y!==x)].slice(0,100));show()};
+ const move=d=>{const x=cur.hist[cur.i+d];if(x!==undefined){cur.i+=d;cur.url=x;show()}};
+ const pick=t=>{cur=t;paint()};
+ const add=(x,priv)=>{const pane=h('div','ypane'),f=h('iframe'),hm=h('div','yhome');f.sandbox='allow-scripts allow-same-origin allow-forms allow-popups allow-downloads allow-presentation';f.allow='fullscreen';f.referrerPolicy='no-referrer';pane.append(hm,f);view.append(pane);
+  cur={pane,f,home:hm,hist:[],i:-1,url:'home',priv};tabs.push(cur);fit();go(x)};
+ const drop=t=>{const i=tabs.indexOf(t);t.pane.remove();tabs.splice(i,1);if(!tabs.length)return add('home');if(t===cur)cur=tabs[Math.max(0,i-1)];paint()};
+ const N=(t,f,title)=>{const b=btn(t,f,'btn s');b.title=title;nav.append(b)};
+ N('←',()=>move(-1),'عقب');N('→',()=>move(1),'جلو');N('⟳',show,'تازه‌سازی');N('⌂',()=>go('home'),'خانه');nav.append(u);u.onkeydown=e=>{if(e.key==='Enter')go(u.value)};
+ N('رفتن',()=>go(u.value));N('☆',()=>{if(cur.url==='home')return;S('yMarks',[...new Set([cur.url,...L('yMarks',[])])]);toast('مرورگر','نشانک شد')},'افزودن نشانک');
+ N('★',()=>list('yMarks','نشانک‌ها'),'نشانک‌ها');N('🕘',()=>list('yHist','تاریخچه'),'تاریخچه');
+ const en=btn('',()=>{engine=engine==='google'?'wiki':'google';S('yEngine',engine);en.textContent=engine==='google'?'G':'W';if(cur.url==='home')home()},'btn s');en.textContent=engine==='google'?'G':'W';en.title='موتور جستجو';nav.append(en);
+ N('−',()=>{zoom=Math.max(.5,zoom-.1);fit()},'کوچک‌نمایی');N('＋',()=>{zoom=Math.min(2,zoom+.1);fit()},'بزرگ‌نمایی');N('🖥',()=>{desk=!desk;fit()},'نمای رایانه');
+ N('⧉',()=>navigator.clipboard?.writeText(cur.url).then(()=>toast('مرورگر','کپی شد')),'کپی نشانی');N('↗',()=>{if(cur.url!=='home')window.open(cur.url,'_blank','noopener')},'باز کردن بیرون');
+ el.append(strip,nav,view);new ResizeObserver(fit).observe(view);
+ const saved=arg?[arg]:L('yTabs',[]);(saved.length?saved:['home']).slice(0,6).forEach(x=>add(x));
+}
+APPS.web.b=xWeb;
+document.head.append(Object.assign(h('style'),{textContent:'.ystrip{display:flex;gap:4px;padding:4px 6px;overflow-x:auto;flex:none;align-items:center}.ystrip>*{flex:none}.yview{flex:1;position:relative;min-height:0;overflow:hidden}.ypane{position:absolute;inset:0;overflow:hidden}.yhome{position:absolute;inset:0;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:8px}.ypane [hidden],.ypane[hidden]{display:none}.yov{position:fixed;inset:0;z-index:140000;background:#0009;display:flex;align-items:flex-end;justify-content:center}.yls{background:var(--pn2);width:min(420px,100%);max-height:70%;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:6px;margin-bottom:56px;border-radius:14px}.yg{flex:1;text-align:start;overflow:hidden}@media(max-width:600px){#weatherLabel{display:none}#tb #cen{gap:2px}#tb #tasks{gap:2px}#tb #tasks .tk,#tb #cen>button{width:32px!important;min-width:0!important;padding:0!important;font-size:17px}}'}));
+tbBuild();yCable();
 </script>
 </body>
 </html>
